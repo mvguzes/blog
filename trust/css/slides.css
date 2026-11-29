@@ -1,7 +1,7 @@
 @font-face{
 	font-family: 'FuturaHandwritten';
 	font-style: normal;
-	src: url('FuturaHandwritten.ttf') format('truetype');
+	src: url('PatrickHand-Regular.ttf') format('truetype'); /* Türkçe harfler için (orijinal: FuturaHandwritten.ttf) */
 }
 
 html,body{
