@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Defter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Kişisel blog / Personal blog">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: tek sütunlu defter sayfası — solda tarih kenar boşluğu, sağda yazı; okuma genişliği ~65 karakter */
+  :root {
+    --paper: #f7f8f6;
+    --ink: #1b2328;
+    --muted: #5d6a70;
+    --rule: #d9dfdd;
+    --accent: #1d5c7a;
+    --accent-soft: #e3eef2;
+    --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --step-0: 1.0625rem;
+    --step-1: 1.25rem;
+    --step-2: 1.6rem;
+    --step-3: 2.3rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12181b; --ink: #e4e9e8; --muted: #93a2a8; --rule: #2a3439;
+      --accent: #7cc0dc; --accent-soft: #1b2b33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12181b; --ink: #e4e9e8; --muted: #93a2a8; --rule: #2a3439;
+    --accent: #7cc0dc; --accent-soft: #1b2b33; color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding-block: 2rem 4rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  header.site {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule);
+  }
+  .brand { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .brand a {
+    font-family: var(--font-display); font-weight: 700; font-size: var(--step-2);
+    color: var(--ink); text-decoration: none; letter-spacing: -0.01em; line-height: 1.1;
+  }
+  .brand span { color: var(--muted); font-size: 0.95rem; }
+
+  .lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; gap: 2px; }
+  .lang button {
+    font: 500 0.8rem/1 var(--font-mono); letter-spacing: 0.06em;
+    border: 0; background: transparent; color: var(--muted);
+    padding: 0.45rem 0.8rem; border-radius: 999px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+  .lang button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .intro { padding-block: 2.5rem 1.5rem; }
+  .intro h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: var(--step-3);
+    line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.75rem; text-wrap: balance;
+  }
+  .intro p { margin: 0; color: var(--muted); max-width: 38rem; }
+
+  .label {
+    font: 500 0.75rem/1 var(--font-mono); text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted);
+  }
+
+  ol.posts { list-style: none; margin: 1rem 0 0; padding: 0; }
+  ol.posts li { border-top: 1px solid var(--rule); }
+  ol.posts li:last-child { border-bottom: 1px solid var(--rule); }
+  ol.posts a {
+    display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem;
+    padding-block: 1.25rem; color: inherit; text-decoration: none;
+  }
+  ol.posts time { font: 400 0.85rem/1.9 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  ol.posts .t { min-width: 0; }
+  ol.posts h2 {
+    font-family: var(--font-display); font-weight: 500; font-size: var(--step-1);
+    line-height: 1.3; margin: 0 0 0.3rem; text-wrap: balance;
+  }
+  ol.posts a:hover h2 { color: var(--accent); }
+  ol.posts p { margin: 0; color: var(--muted); font-size: 1rem; }
+  .meta { font: 400 0.8rem/1.4 var(--font-mono); color: var(--muted); margin-top: 0.5rem; }
+
+  article { padding-block: 2rem 1rem; }
+  .back { display: inline-block; margin-bottom: 1.5rem; color: var(--accent); text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem; }
+  .back:hover { text-decoration: underline; }
+  article h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: var(--step-3);
+    line-height: 1.12; letter-spacing: -0.02em; margin: 0.5rem 0 0.5rem; text-wrap: balance;
+  }
+  article .body { max-width: 38rem; margin-top: 2rem; }
+  article .body p { margin: 0 0 1.2rem; }
+  article .body h3 { font-family: var(--font-display); font-weight: 500; font-size: var(--step-1); margin: 2rem 0 0.6rem; }
+  article .body ul { padding-left: 1.2rem; margin: 0 0 1.2rem; }
+  article .body li { margin-bottom: 0.4rem; }
+  article .body a { color: var(--accent); }
+  article .body blockquote {
+    margin: 1.5rem 0; padding: 0.9rem 1.1rem; background: var(--accent-soft);
+    border-radius: 6px; font-style: italic;
+  }
+  article .body code { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); padding: 0.1em 0.35em; border-radius: 4px; }
+
+  .example-note {
+    display: inline-block; margin-top: 1rem; font: 500 0.72rem/1 var(--font-mono);
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    background: var(--accent-soft); padding: 0.4rem 0.6rem; border-radius: 4px;
+  }
+
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+
+  @media (max-width: 520px) {
+    ol.posts a { grid-template-columns: 1fr; gap: 0.25rem; }
+    :root { --step-3: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site">
+    <div class="brand">
+      <a href="#" id="home-link">Defter</a>
+      <span id="tagline"></span>
+    </div>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <button type="button" id="btn-tr" data-lang="tr">TR</button>
+      <button type="button" id="btn-en" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+/* =====================================================================
+   YAZILARINIZ BURADA  /  YOUR POSTS GO HERE
+   Yeni yazı eklemek için aşağıdaki listeye bir blok kopyalayıp yapıştırın.
+   - id: adres çubuğunda görünür, sadece küçük harf, rakam ve tire kullanın
+   - date: YYYY-AA-GG biçiminde
+   - tr / en: her dil için başlık, kısa özet ve metin
+   ===================================================================== */
+const POSTS = [
+  {
+    id: "github-101",
+    date: "2026-11-29",
+    tr: {
+      title: "GitHub 101: Kod dolabını anlamak",
+      summary: "GitHub nedir, bilgisayara kurmakla ne farkı var ve ücretsiz site nasıl yayınlanır?",
+      body: `
+        <p>GitHub'ı internette bir dosya dolabı gibi düşünebilirsiniz. Yazılımcılar projelerini orada saklar, her projenin klasörüne <strong>depo</strong> denir.</p>
+        <h3>Bilgisayarda mı, GitHub'da mı?</h3>
+        <ul>
+          <li><strong>Bilgisayarınızda:</strong> Sadece siz görürsünüz, bilgisayar kapanınca durur.</li>
+          <li><strong>GitHub'da:</strong> Kod güvenle saklanır, yedeklenir ve paylaşılabilir.</li>
+        </ul>
+        <h3>Ücretsiz site: GitHub Pages</h3>
+        <p>Basit sitelerinizi GitHub Pages ile ücretsiz yayınlayabilirsiniz. Bu blog da öyle yayınlanıyor.</p>
+        <blockquote>Sınırı şu: yalnızca statik sayfalar. Üye girişi ya da ödeme almak için başka bir hosting gerekir.</blockquote>
+      `
+    },
+    en: {
+      title: "GitHub 101: Understanding the code cabinet",
+      summary: "What GitHub is, how it differs from installing on your computer, and how to publish a free site.",
+      body: `
+        <p>Think of GitHub as a filing cabinet on the internet. Developers keep their projects there, and each project's folder is called a <strong>repository</strong>.</p>
+        <h3>On my computer or on GitHub?</h3>
+        <ul>
+          <li><strong>On your computer:</strong> Only you can see it, and it stops when the computer is off.</li>
+          <li><strong>On GitHub:</strong> The code is stored safely, backed up and easy to share.</li>
+        </ul>
+        <h3>A free site: GitHub Pages</h3>
+        <p>You can publish simple sites for free with GitHub Pages. This blog is published that way.</p>
+        <blockquote>The limit: static pages only. Logins or payments need a different kind of hosting.</blockquote>
+      `
+    }
+  },
+  {
+    id: "neden-yaziyorum",
+    date: "2026-11-20",
+    tr: {
+      title: "Neden yazıyorum?",
+      summary: "Düşünceleri kâğıda dökmek, onları netleştirmenin en kolay yolu.",
+      body: `
+        <p>Bir şeyi gerçekten anlayıp anlamadığımı, onu yazmaya çalıştığımda öğreniyorum. Kafamda net görünen fikirler, cümleye dökülünce boşluklarını gösteriyor.</p>
+        <p>Bu defter, öğrendiklerimi ve merak ettiklerimi not ettiğim yer olacak. Kısa yazılar, düzenli aralıklarla.</p>
+      `
+    },
+    en: {
+      title: "Why I write",
+      summary: "Putting thoughts on paper is the easiest way to make them clear.",
+      body: `
+        <p>I find out whether I really understand something when I try to write it down. Ideas that seem clear in my head show their gaps once they become sentences.</p>
+        <p>This notebook is where I'll keep what I learn and what I'm curious about. Short posts, at a steady pace.</p>
+      `
+    }
+  },
+  {
+    id: "merhaba",
+    date: "2026-11-15",
+    tr: {
+      title: "Merhaba!",
+      summary: "Bu blogun ilk yazısı.",
+      body: `<p>Merhaba, Defter'e hoş geldiniz. Burada Türkçe ve İngilizce yazılar paylaşacağım. Sağ üstteki düğmeden dili değiştirebilirsiniz.</p>`
+    },
+    en: {
+      title: "Hello!",
+      summary: "The first post on this blog.",
+      body: `<p>Hello and welcome to Defter (Turkish for "notebook"). I'll share posts here in Turkish and English. Use the button at the top right to switch languages.</p>`
+    }
+  }
+];
+
+/* Site metinleri / Site texts */
+const UI = {
+  tr: {
+    tagline: "Notlar, fikirler, öğrendiklerim",
+    heading: "Merhaba, burası benim defterim.",
+    intro: "Öğrendiklerimi, merak ettiklerimi ve aklıma takılanları burada yazıyorum.",
+    posts: "Yazılar",
+    back: "← Tüm yazılar",
+    read: n => `${n} dk okuma`,
+    example: "Örnek yazı — kendi yazınızla değiştirin",
+    notFound: "Bu yazı bulunamadı.",
+    footer: "© " + new Date().getFullYear() + " Defter",
+    locale: "tr-TR"
+  },
+  en: {
+    tagline: "Notes, ideas, things I learn",
+    heading: "Hi, this is my notebook.",
+    intro: "I write here about what I learn, what I'm curious about and what's on my mind.",
+    posts: "Posts",
+    back: "← All posts",
+    read: n => `${n} min read`,
+    example: "Example post — replace with your own",
+    notFound: "This post could not be found.",
+    footer: "© " + new Date().getFullYear() + " Defter",
+    locale: "en-GB"
+  }
+};
+
+/* Örnek yazıları işaretler. Kendi yazılarınızı ekleyince false yapın. */
+const SHOW_EXAMPLE_NOTE = true;
+
+/* ---------- Bundan sonrasını değiştirmeniz gerekmez ---------- */
+let lang = (() => {
+  try { const s = localStorage.getItem("lang"); if (s === "tr" || s === "en") return s; } catch (e) {}
+  return (navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en";
+})();
+
+const app = document.getElementById("app");
+const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+
+function fmtDate(d) {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString(UI[lang].locale, { day: "numeric", month: "short", year: "numeric" });
+}
+function readMins(html) {
+  const words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
+  return Math.max(1, Math.round(words / 200));
+}
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function renderList() {
+  const t = UI[lang];
+  app.innerHTML = `
+    <section class="intro">
+      <h1>${esc(t.heading)}</h1>
+      <p>${esc(t.intro)}</p>
+    </section>
+    <div class="label">${esc(t.posts)} · ${posts.length}</div>
+    <ol class="posts">
+      ${posts.map(p => `
+        <li><a href="#${p.id}">
+          <time datetime="${p.date}">${fmtDate(p.date)}</time>
+          <div class="t">
+            <h2>${esc(p[lang].title)}</h2>
+            <p>${esc(p[lang].summary)}</p>
+            <div class="meta">${t.read(readMins(p[lang].body))}</div>
+          </div>
+        </a></li>`).join("")}
+    </ol>
+    ${SHOW_EXAMPLE_NOTE ? `<span class="example-note">${esc(t.example)}</span>` : ""}`;
+  document.title = "Defter";
+}
+
+function renderPost(p) {
+  const t = UI[lang];
+  if (!p) { app.innerHTML = `<article><a class="back" href="#">${t.back}</a><p>${t.notFound}</p></article>`; return; }
+  const c = p[lang];
+  app.innerHTML = `
+    <article>
+      <a class="back" href="#">${t.back}</a>
+      <div class="label"><time datetime="${p.date}">${fmtDate(p.date)}</time> · ${t.read(readMins(c.body))}</div>
+      <h1>${esc(c.title)}</h1>
+      <div class="body">${c.body}</div>
+    </article>`;
+  document.title = c.title + " · Defter";
+}
+
+function render() {
+  const t = UI[lang];
+  document.documentElement.lang = lang;
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("footer").textContent = t.footer;
+  document.getElementById("btn-tr").setAttribute("aria-pressed", lang === "tr");
+  document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en");
+  const id = location.hash.slice(1);
+  id ? renderPost(posts.find(p => p.id === id)) : renderList();
+}
+
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  render();
+}));
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
