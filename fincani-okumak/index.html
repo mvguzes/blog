@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fincanı Okumak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Figtree:wght@400;500;650&display=swap" rel="stylesheet">
+<style>
+/* VOICE uzman ama sıcak; bir tadımcının defteri kadar pratik, bir standart kadar kesin.
+   IDEA tadımcının defteri: yudumun zaman çizgisi, ifade bankası ve doldurulan form.
+   PICTURE yudumun ısı haritası: 8 özellik × 6 an; V60/Espresso anahtarıyla değişir.
+   COLOUR espresso kahvesi zemin, kiraz kırmızısı vurgu, çekirdek yeşili ve altın destek (Bir Yudumun Anatomisi ile aynı aile).
+   TYPE Fraunces başlık + Figtree metin.
+   LAYOUT koyu açılışta başlık, anahtar ve tam genişlik ısı haritası; altında beyaz/krem/koyu bantlar; telefonda tek sütun. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15100d);--ink:light-dark(#1f1612,#efe6df);--mute:light-dark(#6d5d54,#b5a69c);
+--line:light-dark(#e8dfd8,#33261f);--soft:light-dark(#f7f1ec,#1f1713);
+--esp:#2a1a13;--espInk:#f6eee8;--espMute:#cdb9ab;--espLine:#4a3328;
+--cherry:light-dark(#b81d2e,#ef5b67);--cherryBg:light-dark(#fbe9eb,#3a1519);
+--bean:light-dark(#4f6d2c,#a9c27f);--beanBg:light-dark(#eef3e4,#1f2a15);
+--min:light-dark(#3f5a72,#9db3c7);--minBg:light-dark(#e9eef3,#18222c);
+--gold:light-dark(#8a5d0c,#e0b25a);--goldBg:light-dark(#f8efdc,#2e2412);
+--h0:#3a271e;--h1:#6b3a2c;--h2:#a83a3a;--h3:#f0606b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-anchor:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(40px,6.4vw,62px);letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.2vw,44px);letter-spacing:-.01em}
+h3{font-size:21px;line-height:1.2}h4{font-size:17px;line-height:1.25}
+p{margin:0 0 .8em;max-width:70ch}
+a{color:var(--cherry)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.dark{background:var(--esp);color:var(--espInk)}.dark .mute{color:var(--espMute)}.dark a{color:#ff9aa2}
+.soft{background:var(--soft)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.lead{font-size:clamp(17px,1.8vw,20px);max-width:64ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--esp);border-bottom:1px solid var(--espLine);position:relative;z-index:5}
+nav.scroll a{flex:none;color:var(--espInk);text-decoration:none;font-size:14.5px;padding:8px 12px;border-radius:99px;min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#46302a}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:3px;background:var(--bg)}
+.dark .sw{background:#3a261d;border-color:#5a3d31}
+.sw button{border:0;background:none;border-radius:99px;padding:8px 18px;min-height:44px;font-weight:650;font-size:15.5px}
+.sw button[aria-pressed=true]{background:var(--cherry);color:#fff}
+.dark .sw button[aria-pressed=true]{background:#ef5b67;color:#1c100c}
+/* hero */
+.hero{padding-top:clamp(32px,4vw,56px)}
+.heroTop{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 36px;align-items:end;margin-bottom:22px}
+.heroTop .ctl{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+@media(max-width:820px){.heroTop{grid-template-columns:1fr}}
+.heat{display:grid;grid-template-columns:minmax(96px,150px) repeat(6,minmax(0,1fr));gap:5px;align-items:stretch}
+.heat .ph{font-size:13.5px;color:var(--espMute);padding:0 2px 4px;line-height:1.2;text-align:center}
+.heat .ph .s{display:none}
+.heat .rl{background:none;border:0;text-align:left;padding:4px 6px;font-weight:650;font-size:15px;color:var(--espInk);border-radius:8px;min-height:40px}
+.heat .rl:hover{background:#3d2920}
+.heat .c{border-radius:7px;min-height:40px;background:var(--h0);transition:background-color .45s ease}
+.heat .c[data-v="1"]{background:var(--h1)}.heat .c[data-v="2"]{background:var(--h2)}.heat .c[data-v="3"]{background:var(--h3)}
+.heat .c{cursor:pointer}
+.heat .rl.sel{background:#4a3127;box-shadow:inset 0 0 0 2px #ef5b67}
+.heat .c.sel{box-shadow:inset 0 0 0 2px rgba(246,238,232,.75)}
+.heatInfo{margin-top:16px;background:#3a261d;border:1px solid #5a3d31;border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 26px}
+.heatInfo h3{color:#fff;margin-bottom:6px}.heatInfo h3 span{font:500 14px Figtree,sans-serif;color:var(--espMute);margin-left:6px}
+.heatInfo h4{color:#ff9aa2;font:650 15px Figtree,sans-serif;margin:0 0 4px}
+.heatInfo p{font-size:15.5px;margin-bottom:8px}
+.heatInfo .lv{display:grid;gap:4px;font-size:14.5px;color:var(--espMute);margin:0}
+.heatInfo .lv b{color:var(--espInk);font-weight:650}
+.heatInfo .btn{background:#ef5b67;border-color:#ef5b67;color:#1c100c}
+@media(max-width:700px){.heatInfo{grid-template-columns:1fr;padding:16px}}
+.heatInfo.isfull{display:block;background:none;border:0;padding:0}
+.pan{color:var(--ink)}.pan .mute{color:var(--mute)}
+.heatInfo .pan.full{margin-top:0}
+.heatInfo .pan h3{color:var(--ink)}
+.heatInfo .pan h4{color:var(--ink);font:650 17px Fraunces,Georgia,serif;margin:0 0 4px}
+.heatInfo .pan p{font-size:16px}
+.heatInfo .pan .btn{background:var(--cherry);border-color:var(--cherry);color:#fff}
+.heatLeg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13.5px;color:var(--espMute);margin:12px 0 0}
+.heatLeg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+@media(max-width:600px){.heat{grid-template-columns:88px repeat(6,minmax(0,1fr));gap:3px}.heat .ph{font-size:12.5px;padding:0 0 4px}.heat .ph .l{display:none}.heat .ph .s{display:inline}.heat .rl{font-size:13px;padding:4px 2px}.heat .rl .en{font-size:11px}.heat .c{min-height:34px}}
+.cap{margin:18px 0 0;font-size:16.5px;max-width:80ch}
+.prio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.prio div{border-top:2px solid #6c4a3c;padding-top:10px;font-size:15px;color:var(--espMute)}
+.prio b{display:block;color:#fff;font-size:16.5px;margin-bottom:2px}
+@media(max-width:700px){.prio{grid-template-columns:1fr}}
+/* generic */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--bg)}
+.soft .card{background:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:650;padding:3px 9px;border-radius:99px;margin:0 5px 6px 0}
+.t-iyi{background:var(--beanBg);color:var(--bean)}.t-kotu{background:var(--cherryBg);color:var(--cherry)}
+.t-koku{background:var(--beanBg);color:var(--bean)}.t-tat{background:var(--cherryBg);color:var(--cherry)}.t-doku{background:var(--goldBg);color:var(--gold)}.t-butun{background:var(--minBg);color:var(--min)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:650 15px Fraunces,serif;background:var(--cherryBg);color:var(--cherry)}
+ol.steps b{display:block}
+.temp{display:inline-block;font-size:13px;font-weight:650;padding:2px 8px;border-radius:6px;background:var(--goldBg);color:var(--gold);margin-left:4px;white-space:nowrap}
+.note{border-left:4px solid var(--gold);background:var(--goldBg);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0 0;max-width:none}
+/* explorer */
+.chipGrp{margin:0 0 10px}.chipGrp h4{font:650 14px Figtree,sans-serif;color:var(--mute);margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 13px;min-height:44px;font-size:15px;text-align:left;border-left:4px solid var(--cc,var(--line))}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pan{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:clamp(18px,2.5vw,28px)}
+.panHead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
+.panHead h3{font-size:clamp(24px,3vw,32px);margin:0}
+.scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.scale div{border-radius:10px;padding:10px 12px;font-size:15px;background:var(--soft);border:1px solid var(--line)}
+.scale b{display:block;font-size:13px;color:var(--mute);font-weight:650}
+.scale div:nth-child(2){background:color-mix(in srgb,var(--cherry) 9%,var(--bg))}
+.scale div:nth-child(3){background:color-mix(in srgb,var(--cherry) 18%,var(--bg))}
+@media(max-width:520px){.scale{grid-template-columns:1fr}}
+.meth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:6px 0 16px}
+.meth>div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:border-color .3s,box-shadow .3s}
+.meth>div.on{border-color:var(--cherry);box-shadow:inset 0 0 0 1px var(--cherry)}
+.meth h4{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.meth h4 span{font:500 13px Figtree,sans-serif;color:var(--cherry)}
+@media(max-width:700px){.meth{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 14px;margin:0}
+.kv dt{font-weight:650;color:var(--mute);font-size:14.5px;padding-top:2px}.kv dd{margin:0 0 8px}
+@media(max-width:560px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:12px}}
+/* tables */
+.tw{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:650}
+.dark th{color:var(--espMute)}.dark td,.dark th{border-color:var(--espLine)}
+td b{font-weight:650}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.dark .stack tr{border-color:var(--espLine)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;font-weight:650;color:var(--mute)}.dark .stack td::before{color:var(--espMute)}}
+/* pairs */
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-top:16px}
+.pair h3{font-size:19px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.pair h3 i{font-style:normal;color:var(--cherry);font-family:Figtree,sans-serif;font-weight:650;font-size:15px}
+.pair p{font-size:15.5px;margin-bottom:8px}
+.pair .test{font-size:15px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:0}
+.soft .pair .test{background:var(--beanBg)}
+/* aroma */
+.fam{--cc:#999}
+.famDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cc);margin-right:7px;vertical-align:0}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:12px 0 14px}
+.subs div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.subs b{display:block;margin-bottom:2px}
+.ladder{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:14px 0 6px}
+.ladder>span{font-size:13.5px;text-align:center;padding:10px 3px;border-radius:8px;background:color-mix(in srgb,var(--gold) calc(var(--i)*9%),var(--bg));border:1px solid var(--line);line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.rng{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;font-size:13.5px;font-weight:650;margin-top:4px}
+.rng div{border-radius:6px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng .v{background:var(--beanBg);color:var(--bean)}.rng .e{background:var(--cherryBg);color:var(--cherry)}
+.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.rng{display:none}
+.ladder>span.v6::after{content:"V60";color:var(--bean);font-weight:650}.ladder>span.ex::after{content:"Espresso";color:var(--cherry);font-weight:650}.ladder>span.v6.ex::after{content:"ikisi";color:var(--gold)}
+/* samples */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 14px;min-height:44px;font-size:15px;text-align:left}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs small{display:block;font-size:13px;opacity:.75}
+.tn{font-size:16px}
+.tn p{max-width:none}
+.btn{border:1px solid var(--cherry);background:var(--cherry);color:#fff;border-radius:10px;padding:9px 16px;min-height:44px;font-weight:650;font-size:15px}
+.btn.ghost{background:var(--bg);color:var(--cherry)}
+.btnRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* tool */
+.tool{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:18px}
+@media(max-width:900px){.tool{grid-template-columns:1fr}}
+@media(min-width:901px){.out{position:sticky;top:76px}}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label,.lbl{font-weight:650;font-size:14.5px}
+input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:0 10px;align-items:center;padding:4px 0}
+.sl label{font-size:15px}
+.sl output{font:650 17px Fraunces,serif;text-align:right;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--cherry);margin:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg);margin-bottom:14px}
+.box h3{font-size:18px}
+.chips.sm .chip{min-height:40px;padding:6px 11px;font-size:14.5px}
+.affG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.affG label{font-size:14px;font-weight:650;display:block;margin-bottom:2px}
+@media(max-width:420px){.affG{grid-template-columns:1fr}}
+.outNote{font-size:16.5px;line-height:1.65}
+.outNote h3{margin-bottom:6px}
+.diag{margin:6px 0 0;padding-left:20px;font-size:15px}.diag li{margin-bottom:6px}
+.bars{display:grid;gap:7px;margin-top:6px}
+.bar{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:14px;border-radius:7px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar .z{position:absolute;top:0;bottom:0;background:var(--beanBg);border-left:2px solid var(--bean);border-right:2px solid var(--bean)}
+.bar .f{position:absolute;left:0;top:3px;height:6px;border-radius:3px;background:var(--cherry);transition:width .3s}
+.bar .f.ok{background:var(--bean)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score strong{font:650 clamp(40px,6vw,56px)/1 Fraunces,serif;color:var(--cherry)}
+.copyMsg{font-size:14px;color:var(--bean);min-height:1.2em;margin:4px 0 0}
+.en{font-style:normal;font-weight:500;font-size:.84em;color:var(--mute);margin-left:.4em}
+.dark .en{color:var(--espMute)}
+.pan .en{color:var(--mute)}
+.enl{display:block;margin:3px 0 0}
+.scale .en{display:block;margin:4px 0 0}
+.chip[aria-pressed=true] .en,.tag .en{color:inherit;opacity:.72}
+.lbl .en{font-weight:500}
+.heat .rl .en{display:block;margin:0;font-size:12px;font-weight:500}
+.heatInfo .lv .en{color:var(--espMute)}
+.ladder .en{display:block;margin:2px 0 0}
+.subs .en{margin-left:.4em}.subs .enl{margin-left:0}
+.proto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.proto .card{transition:border-color .3s,box-shadow .3s}
+.proto .card.on{border-color:var(--cherry);box-shadow:inset 0 0 0 1px var(--cherry)}
+.proto h4{margin:0 0 8px}
+.proto ul{margin:0;padding-left:18px;font-size:15px}
+.proto li{margin-bottom:6px}
+@media(max-width:960px){.proto{grid-template-columns:1fr}}
+.src{columns:2;column-gap:32px;font-size:15px;padding-left:18px}
+.src li{break-inside:avoid;margin-bottom:8px}
+@media(max-width:760px){.src{columns:1}}
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--espMute);background:var(--esp)}
+</style>
+</head>
+<body>
+
+<header class="band dark hero">
+<div class="wrap">
+  <div class="heroTop">
+    <div>
+      <h1>Fincanı Okumak</h1>
+      <p class="lead">Bir yudumda ne zaman neyi arayacağını, hangi kelimeyle yazacağını ve aynı kelimenin V60'ta ve espressoda neden farklı anlama geldiğini gösteren tadımcı rehberi. Çerçeve: SCA Coffee Value Assessment (CVA), WCR Sensory Lexicon ve WBC/Brewers Cup formları.</p>
+    </div>
+    <div class="ctl">
+      <div class="sw" role="group" aria-label="Demleme yöntemi">
+        <button type="button" data-mode="v60" aria-pressed="true">V60</button>
+        <button type="button" data-mode="esp" aria-pressed="false">Espresso</button>
+      </div>
+      <p class="small mute" style="margin:0">Anahtar sayfanın tamamını değiştirir: ısı haritası, özellik kartları ve tadım formu.</p>
+    </div>
+  </div>
+  <h2 style="font-size:clamp(20px,2.4vw,26px);margin-bottom:12px">Bir yudumun zaman çizgisi</h2>
+  <div class="heat" id="heat" aria-label="Özelliklerin yudum boyunca belirginliği"></div>
+  <div class="heatLeg"><span><i style="background:var(--h0)"></i>yok/çok az</span><span><i style="background:var(--h1)"></i>hafif</span><span><i style="background:var(--h2)"></i>belirgin</span><span><i style="background:var(--h3)"></i>öne çıkan an</span><span>Bir satıra dokun: özeti hemen aşağıda açılır. Öğretici şemadır, kahveye göre değişir.</span></div>
+  <div class="heatInfo" id="heatInfo" aria-live="polite"></div>
+  <p class="cap" id="cap"></p>
+  <div class="prio" id="prio"></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Bölümler">
+  <a href="#protokol">Protokol</a><a href="#ozellikler">Özellikler</a><a href="#iki-fincan">İki fincan</a><a href="#karistirilan">Karıştırılanlar</a><a href="#aroma-dili">Aroma dili</a><a href="#teshis">Teşhis</a><a href="#ornekler">Örnek yorumlar</a><a href="#form">Tadım formu</a><a href="#kaynaklar">Kaynaklar</a>
+</nav>
+
+<section class="band" id="protokol">
+<div class="wrap">
+  <h2>Tadım sırası her şeyi belirler</h2>
+  <p class="lead">Profesyonel tadımcı tek yudumda karar vermez. Aynı fincanı farklı sıcaklıklarda ve farklı sorularla tekrar ziyaret eder. Her geçişte bir özellik grubuna odaklanır.</p>
+  <div class="two" style="margin-top:22px">
+    <div class="card">
+      <h3>V60: soğuma eğrisi boyunca</h3>
+      <ol class="steps">
+        <li><b>Damağı nötrle</b>Tadımdan önceki yarım saat güçlü yiyecek, sigara ve parfümden uzak dur. Oda sıcaklığında su ve aynı tip fincan kullan.</li>
+        <li><b>Kuru koku (fragrance)</b>Öğütür öğütmez kokla. Önce aileyi yaz (çiçeksi mi, meyvemsi mi, kavrulmuş mu), sonra daralt.</li>
+        <li><b>Islak koku (aroma)</b>Bloom sırasında ve fincanda kokla. Kuru kokudan farkını not et.</li>
+        <li><b>Sıcak geçiş</b><span class="temp">~65–70°C</span> Slurp ile tüm damağa püskürt. Ağzını kapatıp burundan nefes ver. Lezzet ve finiş, retronazal aroma en güçlüyken bu aralıkta okunur.</li>
+        <li><b>Ilık geçiş</b><span class="temp">~55–60°C</span> Asidite (yoğunluk ve karakter), gövde, doku ve denge.</li>
+        <li><b>Soğuk geçiş</b><span class="temp">~40°C ve altı</span> Tatlılık zirveye çıkar. Temizlik, kusurlar ve gelişim bu aralıkta ortaya çıkar. Soğuyunca bozulan kahve "sıcakken iyi görünüyordu" demektir.</li>
+        <li><b>Önce kendi notun</b>Paket notunu tadımdan sonra oku. Önceden okumak beklenti yanılgısı yaratır.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Espresso: küçük hacim, hızlı karar</h3>
+      <ol class="steps">
+        <li><b>Crema'ya bak</b>Renk, bütünlük ve kalınlık sana ekstraksiyon ve tazelik hakkında ipucu verir. Yarışma formlarında bu sadece küçük bir evet/hayır kalemidir, kaliteyi tat belirler.</li>
+        <li><b>Karıştırmadan, sonra karıştırarak kokla</b>Crema aromayı tutar. Kaşıkla kırınca ikinci bir aroma dalgası gelir.</li>
+        <li><b>Mutlaka karıştır</b>Shot katmanlıdır: üstte acı crema, altta yoğun ve ekşi bir sıvı. Karıştırmazsan önce acıyı, en son ekşiyi tadarsın. WBC hakemleri tatmadan önce karıştırır.</li>
+        <li><b>Biraz beklet</b><span class="temp">30 sn–2 dk</span> Çok sıcak shot acıyı bastırır ve tatlılığı gizler. Biraz soğuyunca denge daha dürüst okunur.</li>
+        <li><b>Üç yudum, üç soru</b>1) Tat dengesi: tatlı, asit ve acı birbirini tutuyor mu? 2) Doku: ağırlık, viskozite ve pürüzsüzlük. 3) Finiş: süre ve kalite.</li>
+        <li><b>Ağzı temizle, kıyasla</b>Su ya da maden suyu iç. Mümkünse ikinci bir shot'la ya da aynı kahvenin V60'ıyla kıyasla.</li>
+        <li><b>İsteğe bağlı sütlü test</b>Shot'ı 1:3 sütle dene. Kakao ve karamel taşıyor mu, yoksa ekşi-peynirimsi mi oluyor?</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note"><b>Dil haritası bir efsanedir.</b> Tatlı, ekşi, acı, tuzlu ve umami dilin her yerinde algılanır. Bu yüzden "nerede" yerine "ne zaman" ve "nasıl" diye sor. Asidite ağzı sulandırır ve yudumun başında gelir. Acılık gecikir ve kalır. Burukluk yuttuktan sonra kuruma olarak hissedilir.</p>
+</div>
+</section>
+
+<section class="band soft" id="ozellikler">
+<div class="wrap">
+  <h2>On beş özellik, her birinin dili</h2>
+  <p class="lead">Her kart tanımı, algılama yolunu, düşükten yükseğe ifade dilini, V60'ta ve espressoda nasıl okunduğunu, CVA formundaki yerini ve kalibrasyon egzersizini içerir. Seçili yöntem vurgulanır.</p>
+  <div id="chipWrap" style="margin-top:18px"></div>
+  <div class="pan" id="pan" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band" id="iki-fincan">
+<div class="wrap">
+  <h2>Aynı kelime, iki fincanda iki anlam</h2>
+  <p class="lead">Filtrenin konsantrasyonu yaklaşık %1,2–1,5 TDS, espressonun yaklaşık %8–12'dir. Kağıt filtre yağları tutar, espresso eleği geçirir. Bu iki fark, aynı ifadenin değerini tersine çevirebilir.</p>
+  <div class="two" style="margin-top:18px">
+    <div class="card"><h3>V60'ta öncelik sırası</h3><ol class="steps" id="pV"></ol></div>
+    <div class="card"><h3>Espressoda öncelik sırası</h3><ol class="steps" id="pE"></ol></div>
+  </div>
+  <div class="tw"><table class="stack" id="sameT"><thead><tr><th>İfade</th><th>V60'ta</th><th>Espressoda</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="band soft" id="karistirilan">
+<div class="wrap">
+  <h2>En sık karıştırılan on çift</h2>
+  <p class="lead">Tadımcıyı acemiden ayıran şey kelime sayısı değildir. Birbirine benzeyen iki hissi ayırabilmesidir. Her çiftin altında evde yapabileceğin bir test var.</p>
+  <div class="pairs" id="pairs"></div>
+</div>
+</section>
+
+<section class="band" id="aroma-dili">
+<div class="wrap">
+  <h2>Aroma dili: merkezden dışa</h2>
+  <p class="lead">SCA/WCR Tadımcı Çarkı ve CVA formundaki onay kutuları (CATA) aynı mantıkla çalışır. Önce dokuz aileden birini seç, sonra alt aileye in, ancak emin olduğunda tek bir notaya kadar daral. Emin değilsen ailede kalmak daha dürüsttür.</p>
+  <div class="chips" id="famChips" style="margin-top:16px"></div>
+  <div class="pan" id="famPan"></div>
+
+  <div class="two" style="margin-top:34px">
+    <div>
+      <h3>Asiditeyi meyveyle anlat</h3>
+      <p>Tekil asit adları (malik, sitrik, tartarik) yarışmalarda sık kullanılır. Ama araştırmalar, profesyonellerin bile demlenmiş kahvede bu asitleri güvenilir biçimde ayırt edemediğini gösteriyor. Asetik, laktik ve malik asit kahvedeki konsantrasyonda eşik altında kalıyor, net algılanan neredeyse yalnızca sitrik asit. Bu yüzden "yeşil elma gibi asidite" demek, "malik asidite" demekten daha doğru.</p>
+      <div class="tw"><table class="stack" id="acidT"><thead><tr><th>İfade</th><th>Nasıl hissettirir</th><th>Sık görüldüğü yer</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h3>Doku merdiveni</h3>
+      <p>Gövde ağırlıktır, doku niteliktir. Merdiven sudan yağlıya doğru ilerler. Her kutunun altındaki etiket, o dokunun genellikle iyi bir V60'ta mı, iyi bir espressoda mı, yoksa ikisinde de mi görüldüğünü gösterir.</p>
+      <div class="ladder" id="ladder"></div>
+      <div class="rng"><div class="v" style="grid-column:2/7">V60 hedefi</div></div>
+      <div class="rng"><div class="e" style="grid-column:5/10">Espresso hedefi</div></div>
+      <p class="small mute" style="margin-top:10px">CVA Mouthfeel onay kutuları: pürüzlü (kumlu, tebeşirsi), metalik, yağlı, pürüzsüz (kadifemsi, ipeksi, şurupsu), ağız kurutan.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band dark" id="teshis">
+<div class="wrap">
+  <h2>Fincandan sebebe: teşhis tablosu</h2>
+  <p class="lead" style="color:var(--espInk)">Önce belirtiyi doğru adlandır, sonra kaynağını ara. Demleme ve ekstraksiyon sorunları düzeltilebilir. Kavurma ve yeşil çekirdek kusurları ise demlemeyle düzelmez.</p>
+  <div class="tw"><table class="stack" id="diagT"><thead><tr><th>Fincanda</th><th>Olası kaynak</th><th>V60'ta dene</th><th>Espressoda dene</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="band soft" id="ornekler">
+<div class="wrap">
+  <h2>Örnek yorumlar: bir çekirdek, iki fincan</h2>
+  <p class="lead">Dört tipik profil için yazılmış tadım notları. Her biri aynı çekirdeğin V60 ve espresso yorumunu ve tadımcının dikkat ettiği noktaları içerir. Değerleri tadım formuna yükleyip kendi fincanınla karşılaştırabilirsin.</p>
+  <p class="small mute">Notlar yöntemi göstermek için yazılmış örneklerdir, belirli bir lotun gerçek tadımı değildir.</p>
+  <div class="tabs" id="sTabs"></div>
+  <div id="sPan"></div>
+</div>
+</section>
+
+<section class="band" id="form">
+<div class="wrap">
+  <h2>Tadım formu ve yorum üretici</h2>
+  <p class="lead">Kaydırıcılar CVA Descriptive formundaki gibi 0–15 yoğunluk ölçeğindedir. Sağdaki not seçili yönteme göre yazılır. Yeşil bant o yöntemin tipik hedef aralığını gösterir. Alttaki kalite puanları CVA Affective formülüyle tahmini puan verir.</p>
+  <h3 style="margin-top:22px">Önce protokol: resmî yol ve bizim uyarlamamız</h3>
+  <p style="max-width:none">Resmî puanlama cupping ile, yani standart kahve tadımıyla yapılır. Bu form aynı ölçekleri V60'a ve espressoya uyarlıyor. Böylece aynı kahveyi üç yolla deneyebilirsin. Sonuçlar kendi yöntemi içinde karşılaştırılabilir, resmî cupping puanıyla birebir karşılaştırılmaz.</p>
+  <div class="proto">
+    <div class="card" id="prC"><h4>Resmî yol: CVA cupping <i class="en">standart tadım</i></h4><ul>
+      <li><b>Kavrum:</b> orta (Agtron yaklaşık 54–65), kavurmadan 8–24 saat sonra.</li>
+      <li><b>Doz:</b> fincan hacminin her 150 mL'si için 8,25 g (±0,2 g). Fincan ağzına kadar doldurulur.</li>
+      <li><b>Öğütüm:</b> her fincan ayrı öğütülür, %70–75'i 850 µm (20 mesh) elekten geçecek kalınlıkta.</li>
+      <li><b>Su:</b> 93 ± 3°C. Klorsuz, kalsiyum sertliği 50–175 ppm, alkalinite yaklaşık 40–70 ppm, pH 6–8.</li>
+      <li><b>Fincan sayısı:</b> Affective'de 5, Descriptive'de 3–5.</li>
+      <li><b>Akış:</b> kuru koku, su, kabuk 3–5 dakika bozulmadan bekler, üç karıştırmayla kırılır ve köpük alınır. Tatma yaklaşık 70°C'de başlar, vücut ısısının altına inene kadar en az üç tur sürer. Genel (overall) puan en son verilir.</li>
+      <li><b>Not:</b> CVA iki ayrı değerlendirmeden oluşur. Descriptive (betimleyici) kahvede ne olduğunu ve ne kadar yoğun olduğunu yazar. Bunun için cupping şart değil, filtre ya da French press de olur. Affective (duyuşsal) ise ne kadar beğendiğini 1–9 arası puanlar. Bu kısım cupping ile tanımlı.</li>
+    </ul></div>
+    <div class="card" id="prV"><h4>Uyarlama: V60</h4><ul>
+      <li><b>Tarif kısmı resmî kapsamda:</b> Kahveyi betimlemek (Descriptive: 0–15 yoğunluklar ve notalar) için SCA cupping'i şart koşmuyor, filtre kahveyle de yapılabileceğini söylüyor. Önerdiği oran litrede 55–60 g. 15 g kahve / 250 g su (litrede 60 g) bu aralıkta.</li>
+      <li><b>Puan kısmı bizim uyarlamamız:</b> Kalite puanı (Affective: 1–9 ve toplam puan) resmî olarak yalnızca cupping ile tanımlı. V60'ta verdiğin puan bu yüzden resmî değil, kişisel bir ölçü.</li>
+      <li>Çekirdeği sen öğüttüğün için kuru kokuyu (fragrance) puanla. Hazır alınmış bir demlemeyi değerlendiriyorsan bu bölüm atlanır.</li>
+      <li>Tatmaya cupping'deki gibi yaklaşık 70°C'de başla, soğuyana kadar en az üç geçiş yap.</li>
+      <li>Tek V60 tek fincandır. Uniformity ölçmek istiyorsan aynı çekirdekten 3 ayrı V60 demle ya da yanına 3–5 fincanlık küçük bir cupping yap. Yoksa iki kutuyu 0 bırak.</li>
+      <li>V60 puanlarını V60 puanlarıyla kıyasla.</li>
+    </ul></div>
+    <div class="card" id="prE"><h4>Uyarlama: Espresso</h4><ul>
+      <li>CVA espressoyu tanımlamaz. Bu tamamen deneysel bir kullanım.</li>
+      <li>Konsantrasyon yüksek olduğu için yoğunluk puanları doğal olarak yukarı kayar. Espressoyu yalnızca espressoyla kıyasla.</li>
+      <li>Tarifi sabit tut, örneğin 18 g → 40 g, aynı sıcaklık ve süre. Shot'ı karıştır, 30 saniye ile 2 dakika arası beklet, üç yudumda tat.</li>
+      <li>Uniformity için 2–3 shot çek. Biri ötekilerden belirgin farklıysa "uniform olmayan" işaretle. Kanallaşan bir shot çekirdeğin değil hazırlığın sorunudur: tekrar çek, kusur sayma.</li>
+      <li>Çoğu kavurucu espresso için filtreden daha uzun dinlendirme önerir. Yöntemleri kıyaslayacaksan V60 ve espresso aynı kavurma partisinden olsun.</li>
+    </ul></div>
+  </div>
+  <div class="sw" role="group" aria-label="Form yöntemi" style="margin-top:18px">
+    <button type="button" data-mode="v60" aria-pressed="true">V60</button>
+    <button type="button" data-mode="esp" aria-pressed="false">Espresso</button>
+  </div>
+  <div class="tool">
+    <div>
+      <div class="box">
+        <div class="fld"><label for="fName">Kahve</label><input type="text" id="fName" placeholder="Örn. Etiyopya, yıkanmış, açık kavrum"></div>
+        <div class="fld"><label for="fNotes">Tanımladığın notalar</label><input type="text" id="fNotes" placeholder="Örn. bergamot, şeftali, yasemin"></div>
+        <div class="fld"><label for="fLoad">Örnek yükle</label><select id="fLoad"></select></div>
+      </div>
+      <div class="box"><h3>Yoğunluklar (0–15)</h3><div id="sliders"></div></div>
+      <div class="box">
+        <h3>Onay kutuları (CATA)</h3>
+        <p class="lbl">Aroma aileleri</p><div class="chips sm" id="cFam"></div>
+        <p class="lbl" style="margin-top:12px">Asidite karakteri</p><div class="chips sm" id="cAcid"></div>
+        <p class="lbl" style="margin-top:12px">Doku</p><div class="chips sm" id="cDoku"></div>
+        <p class="lbl" style="margin-top:12px">Ana tatlar (en fazla 2)</p><div class="chips sm" id="cTaste"></div>
+      </div>
+      <div class="box">
+        <h3>Kalite (CVA Affective, 1–9)</h3>
+        <p class="small mute">1 son derece düşük, 5 ne yüksek ne düşük, 9 son derece yüksek. Yoğunluktan bağımsızdır: çok asidik bir kahvenin asidite kalitesi 9 da olabilir, 3 de.</p>
+        <div class="affG" id="aff"></div>
+        <div class="affG" style="margin-top:10px">
+          <div><label for="fU">Uniform olmayan fincan</label><select id="fU"></select></div>
+          <div><label for="fD">Kusurlu fincan</label><select id="fD"></select></div>
+        </div>
+        <p class="small mute" id="uTip" style="margin:10px 0 0"></p>
+      </div>
+      <div class="btnRow"><button type="button" class="btn ghost" id="fReset">Formu sıfırla</button></div>
+    </div>
+    <div class="out">
+      <div class="box outNote" id="oNote"></div>
+      <div class="btnRow" style="margin:-4px 0 12px"><button type="button" class="btn" id="fCopy">Notu kopyala</button></div>
+      <p class="copyMsg" id="copyMsg" aria-live="polite"></p>
+      <div class="box"><h3>Teşhis ipuçları</h3><ul class="diag" id="oDiag"></ul><p class="small mute" style="margin:8px 0 0">Kural tabanlı ipuçlarıdır, kesin tanı değildir. Bir değişkeni değiştir, tekrar tat.</p></div>
+      <div class="box"><h3>Profil ve hedef aralığı</h3><div class="bars" id="oBars"></div></div>
+      <div class="box">
+        <h3>Tahmini CVA puanı</h3>
+        <div class="score"><strong id="oScore">–</strong><span class="mute" id="oScoreTxt"></span></div>
+        <p class="small mute" style="margin:8px 0 0">Formül (SCA 104-2024): 0,65625 × (8 kalite puanının toplamı) + 52,75 − 2 × uniform olmayan fincan − 4 × kusurlu fincan. Tüm puanlar 9 olunca 100, tüm puanlar 5 olunca 79 eder. V60 ve espresso için bu bir uyarlama puanıdır, resmî cupping puanıyla birebir karşılaştırılmaz.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band soft" id="kaynaklar">
+<div class="wrap">
+  <h2>Kaynaklar</h2>
+  <p class="mute">Tanımlar bu kaynaklardan derlenip Türkçeye uyarlandı. V60/espresso hedef aralıkları ve örnek notlar bu kaynaklara dayanan öğretici yorumlardır.</p>
+  <ol class="src">
+    <li><a href="https://library.sweetmarias.com/wp-content/uploads/2025/06/SCA-CVA-Forms-English-May-2025.pdf">SCA CVA Descriptive ve Affective formları (Mayıs 2025)</a></li>
+    <li><a href="https://sca.coffee/sca-news/cva-in-action-descriptive">SCA: CVA in Action, Descriptive Assessment</a></li>
+    <li><a href="https://sca.coffee/sca-news/cva-in-action-activities">SCA: CVA ile altı alıştırma (tatlılık ölçeği)</a></li>
+    <li><a href="https://open-exam-prep.com/study-guides/sca-q-grader/cva-descriptive-affective/cva-affective-form-scoring">Affective Assessment (SCA-104) puanlama özeti</a></li>
+    <li><a href="https://static1.squarespace.com/static/584f6bbef5e23149e5522201/t/65834eb066167c60fdbcfcbf/1703104177201/CVA_A4_Digital_Secured_Dec23.pdf">SCA: A System to Assess Coffee Value (numune hazırlama ve cupping mekaniği)</a></li>
+    <li><a href="https://static1.squarespace.com/static/584f6bbef5e23149e5522201/t/671f86dbe069633d51f3d6e6/1730119387854/AW_SCA-103_Descriptive-Assessment_Sept2024_Secured.pdf">SCA 103-2024 Descriptive Assessment (kapsam ve uyarlamalar)</a></li>
+    <li><a href="https://sca.coffee/sca-news/sca-new-cva-cupping-standards">SCA: CVA'nın resmî cupping standardı olarak kabulü</a></li>
+    <li><a href="https://worldcoffeeresearch.org/work/sensory-lexicon">World Coffee Research Sensory Lexicon 2.0</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5215420">Spencer ve ark.: Lexicon'dan Tadımcı Çarkı'na</a></li>
+    <li><a href="https://open-exam-prep.com/study-guides/sca-q-grader/flavor-wheel-sensory-lexicon/flavor-wheel-application">Flavor Wheel'i CVA formuyla kullanmak</a></li>
+    <li><a href="https://korea.sca.coffee/s/2023-WBrC-Compulsory-Head-Judge-Scoresheet.pdf">World Brewers Cup değerlendirme formu (2023)</a></li>
+    <li><a href="https://perfectdailygrind.com/2023/11/new-rules-world-barista-championship-2024/">WBC 2024 kural değişiklikleri (aftertaste, Taste Experience)</a></li>
+    <li><a href="https://kaffeemacher.de/en/blogs/kaffeewissen/espresso-tasting-protocol">Kaffeemacher: WBC tabanlı espresso tadım protokolü</a></li>
+    <li><a href="https://kaffeemacher.ch/en/blogs/kaffeewissen/koerper-textur-kaffee">Kaffeemacher: gövde ve doku</a></li>
+    <li><a href="https://www.origincoffee.co.uk/blogs/journal/coffee-mouthfeel">Origin Coffee: mouthfeel mi body mi?</a></li>
+    <li><a href="https://www.origincoffee.co.uk/blogs/journal/finish-coffee">Origin Coffee: kahvede finiş</a></li>
+    <li><a href="https://www.baristahustle.com/?p=16063">Barista Hustle: kahve ağzı neden kurutur (astrenjans)</a></li>
+    <li><a href="https://www.baristahustle.com/blog/coffee-extraction-and-how-to-taste-it/">Barista Hustle: ekstraksiyonu tatmak</a></li>
+    <li><a href="https://www.baristahustle.com/?p=168984">Barista Hustle: cupping'de zaman ve sıcaklık</a></li>
+    <li><a href="https://www.baristahustle.com/?p=439165">Barista Hustle: tekil asitleri tadabilir miyiz?</a></li>
+    <li><a href="https://www.sdu.dk/en/om-sdu/fakulteterne/teknik/nyt_fra_det_tekniske_fakultet/forskere-punkterer-myte-om-kaffe">SDU: kahvede asit miti</a></li>
+    <li><a href="https://www.baristahustle.com/?p=2055">Barista Hustle: strength, yoğunluk ve doku</a></li>
+    <li><a href="https://perfectdailygrind.com/2024/05/funky-coffee-flavour-profiles/">Perfect Daily Grind: "funky" profiller</a></li>
+    <li><a href="https://royalcoffee.com/understanding-coffee-fermentation-from-classic-to-experimental/">Royal Coffee: fermantasyon ve ferment kusuru</a></li>
+    <li><a href="https://perfectdailygrind.com/2020/04/roast-defects-in-coffee-how-to-identify-them-in-the-cup/">Perfect Daily Grind: kavurma kusurlarını fincanda tanımak</a></li>
+    <li><a href="https://www.baristahustle.com/?p=474557">Barista Hustle: baked, underdeveloped, flicked</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4914823">Yang ve ark.: kavurma kusurlarının aroma kimyası</a></li>
+    <li><a href="https://worldcoffeeresearch.org/download/a2a841cb-658e-4020-b70d-c38d3bc3f0c3">WCR (2023): patates tadı kusuru</a></li>
+    <li><a href="https://www.home-barista.com/coffees/how-long-to-wait-before-drinking-brewed-espresso-shot-t45970.html">Home-Barista: espresso katmanları ve karıştırma</a></li>
+    <li><a href="https://coffeereview.com/?p=8573">Coffee Review: değerlendirme kategorileri</a></li>
+    <li><a href="https://www.diffordsguide.com/g/1113/coffee/coffee-flavours">Difford's Guide: tatlılık ve acılığın kaynakları</a></li>
+  </ol>
+</div>
+</section>
+<footer><a href="../" style="color:var(--espInk)">← Defter</a> · Fincanı Okumak · Bir Yudumun Anatomisi'nin tadım ayağı. Kendi tadımın her zaman son sözdür.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const two=x=>{const [a,b]=String(x).split("|");return a+(b?`<i class="en">${b}</i>`:"")};
+const tg=(t,c)=>`<span class="tag ${c}">${two(t)}</span>`;
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" ve "+a[a.length-1];
+let mode="v60";
+
+/* ---------- hero heat map ---------- */
+const PH=[["Kuru koku","Kuru"],["Islak koku","Islak"],["İlk yudum","İlk"],["Damakta","Damak"],["Yutunca","Yutma"],["Finiş|finish","Finiş"]];
+const HROWS=[["koku","Koku|aroma"],["asidite","Asidite|acidity"],["tatlilik","Tatlılık|sweetness"],["lezzet","Lezzet|flavor"],["govde","Gövde/doku|body"],["aci","Acılık|bitterness"],["buruk","Burukluk|astringency"],["finis","Finiş|finish"]];
+const HEAT={
+ v60:{koku:[3,3,1,1,0,0],asidite:[0,0,3,2,1,0],tatlilik:[1,1,1,3,2,1],lezzet:[0,1,2,3,3,2],govde:[0,0,1,1,1,0],aci:[0,0,0,1,1,1],buruk:[0,0,0,0,1,1],finis:[0,0,0,0,1,2]},
+ esp:{koku:[3,3,1,1,0,0],asidite:[0,0,3,2,1,1],tatlilik:[1,1,2,3,2,2],lezzet:[0,1,3,3,3,3],govde:[0,0,2,3,2,1],aci:[0,0,1,2,2,2],buruk:[0,0,0,1,1,1],finis:[0,0,0,0,2,3]}
+};
+const CAP={
+ v60:"V60’ta kağıt filtre ve düşük konsantrasyon notaları ayrıştırır. Asidite yudumun başında parlar, tatlılık ve lezzet damakta açılır. Acılık ve burukluk neredeyse hiç olmamalı, finiş uzun ve temiz kalmalı.",
+ esp:"Espressoda her şey yoğunlaşır ve birbirine kaynar. Doku yudum boyunca hissedilir, acılık yapının parçasıdır, finiş dakikalarca sürebilir. Asıl soru, dengenin tatlılıkla kurulup kurulmadığıdır."
+};
+const PRIO={
+ v60:[["Berraklık ve temizlik|clarity, clean cup","Notalar tek tek okunuyor mu, kahveye ait olmayan bir şey var mı?"],["Asidite kalitesi ve tatlılık|acidity, sweetness","Parlaklık olgun bir tatlılıkla sarılmış mı, yoksa ekşiye mi kayıyor?"],["Uzun, tatlı finiş|long, sweet finish","Yuttuktan sonra bal, çay ya da meyve kalıyor mu, yoksa kuruma mı?"]],
+ esp:[["Tatlı, asit ve acı dengesi|taste balance","Üçü birbirini tutuyor mu, biri kenardan taşıyor mu?"],["Doku ve viskozite|texture, viscosity","Şurupsu, kremamsı ve kaplayıcı mı, ince ve sulu mu?"],["Finişin kalitesi|finish quality","Kakao ve karamelde uzun mu, yoksa küllü ve kuru mu?"]]
+};
+function drawHeat(){
+  let h="<div></div>"+PH.map(p=>`<div class="ph"><span class="l">${p[0]}</span><span class="s">${p[1]}</span></div>`).join("");
+  h+=HROWS.map(r=>{const s=r[0]===hsel?" sel":"";return `<button type="button" class="rl${s}" data-go="${r[0]}" aria-pressed="${!!s}">${two(r[1])}</button>`+HEAT[mode][r[0]].map((v,i)=>`<div class="c${s}" data-v="${v}" data-go="${r[0]}" title="${r[1].split("|")[0]} · ${PH[i][0]}"></div>`).join("")}).join("");
+  $("#heat").innerHTML=h;
+  const a=ATTR.find(x=>x.id===hsel);
+  const hi=$("#heatInfo");
+  if(hfull){hi.className="heatInfo isfull";hi.innerHTML=`<div class="pan full">${cardBody(a,false)}<div class="btnRow"><button type="button" class="btn" data-full>Kartı kapat</button></div></div>`;}
+  else{hi.className="heatInfo";hi.innerHTML=`<div><h3>${a.ad}<span>${a.en}</span></h3><p>${a.tanim}</p><p class="lv"><span><b>Düşük:</b> ${a.olcek[0]}<i class="en">${a.oe[0]}</i></span><span><b>Orta:</b> ${a.olcek[1]}<i class="en">${a.oe[1]}</i></span><span><b>Yüksek:</b> ${a.olcek[2]}<i class="en">${a.oe[2]}</i></span></p></div><div><h4>${mode==="v60"?"V60’ta":"Espressoda"}</h4><p>${mode==="v60"?a.v60:a.esp}</p><button type="button" class="btn" data-full>Tam kartı aç</button></div>`;}
+  $("#cap").textContent=CAP[mode];
+  $("#prio").innerHTML=PRIO[mode].map(p=>`<div><b>${two(p[0])}</b>${p[1]}</div>`).join("");
+}
+let hsel="tatlilik",hfull=false;
+$("#heat").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;hsel=cur=b.dataset.go;drawHeat();drawChips();drawAttr();});
+$("#heatInfo").addEventListener("click",e=>{if(!e.target.closest("[data-full]"))return;hfull=!hfull;cur=hsel;drawHeat();drawChips();drawAttr();const hi=$("#heatInfo");if(hi.getBoundingClientRect().top<0)hi.scrollIntoView({block:"start"});});
+
+/* ---------- attributes ---------- */
+const GRP=[["koku","Koku","t-koku","var(--bean)"],["tat","Tat","t-tat","var(--cherry)"],["doku","Doku","t-doku","var(--gold)"],["butun","Bütüncül","t-butun","var(--min)"]];
+const ATTR=[
+{id:"koku",g:"koku",ad:"Koku",en:"Fragrance / Aroma",
+ tanim:"Fragrance öğütülmüş kuru kahvenin, aroma demlenmiş kahvenin kokusudur. Burundan alınır (ortonazal). Kokuyu oluşturan uçucu bileşenler kavurma ve öğütmeden sonra ilk kaybolan bileşenler olduğu için koku, tazeliğin ilk göstergesidir.",
+ nasil:"Kısa ve sık koklamalar yap. İlk izlenimi aile düzeyinde yaz (çiçeksi, meyvemsi, kavrulmuş), sonra daralt. Kuru ve ıslak koku arasındaki değişimi not et.",
+ olcek:["kapalı, sönük, zor seçiliyor","net ve okunur","yoğun, fincandan taşan"],
+ oe:["muted, faint", "clear, moderate", "intense, expressive"],
+ v60:"Fincan 70°C civarına inince kokla. Bloom sırasında yataktan yükselen koku da ipucu verir. Kağıt filtre aromayı tutmaz, aroma uçucudur ve fincana geçer.",
+ esp:"Crema aromayı hapseder. İlk koku cremanın üstünden alınır, karıştırınca ikinci bir dalga gelir. Yoğunluk yüksektir ama ayrışma düşük olabilir.",
+ cva:"Fragrance ve Aroma ayrı ayrı: yoğunluk 0–15 ve CATA. Affective’de her biri ayrı kalite puanı (1–9).",
+ iyi:["çiçeksi|floral", "yasemin|jasmine", "portakal çiçeği|orange blossom", "meyvemsi|fruity", "bal|honey", "karamel|caramel", "kakao|cocoa", "baharatlı|spicy", "temiz|clean"],
+ kotu:["küflü|musty", "topraksı|earthy", "fenolik|phenolic", "kağıt/bayat|papery, stale", "yanık|burnt", "çiğ patates|raw potato", "çuval|baggy"],
+ dikkat:"Koku, tadı önceden etkiler. Önce kendi notunu yaz, paket notunu sonra oku. Bayat kahvede kuru koku hızla düşer, ıslak koku “düz” kalır.",
+ kal:"Baharat dolabından (tarçın, karanfil, vanilya) ve meyve kabuklarından kör koklama yap. Her kokuyu bir aileye yerleştir."},
+{id:"lezzet",g:"tat",ad:"Lezzet",en:"Flavor",
+ tanim:"Ağızdaki temel tatların (tatlı, ekşi, acı, tuzlu, umami) ve ağızdan burna yükselen retronazal aromanın birleşik izlenimidir. Kahvede “tat” dediğimiz şeyin çoğu aslında retronazal aromadır.",
+ nasil:"Slurp ile sıvıyı havayla birlikte damağa püskürt, ağzını kapat ve burundan nefes ver. Burnunu kıstırıp yudumla, sonra bırak: aroma o an geri gelir. Bu test tat ile aromayı ayırmayı öğretir.",
+ olcek:["silik, düz, tek boyutlu","tanımlanabilir 2–3 nota","yoğun, katmanlı, her yudumda yeni nota"],
+ oe:["muted, flat, one-dimensional", "defined, 2–3 notes", "intense, layered, complex"],
+ v60:"Berraklık sayesinde notalar tek tek okunur: “bergamot, şeftali, yasemin”. Soğudukça meyve öne çıkar. Notaları taze meyve olarak yazmak doğaldır.",
+ esp:"Konsantrasyon notaları birleştirir: “vişneli bitter çikolata”, “kayısı reçeli”. Pişmiş ya da birleşik ifadeler (reçel, komposto, karamelize) espressoyu daha doğru anlatır.",
+ cva:"Flavor: yoğunluk 0–15 ve CATA. Affective’de kalite (1–9).",
+ iyi:["tanımlı|defined", "katmanlı|layered", "gelişen|evolving", "olgun meyve|ripe fruit", "şekerleme gibi|candy-like", "berrak|clear"],
+ kotu:["düz|flat", "boş|hollow", "bayat|stale", "kartonsu|cardboard", "saman|straw", "odunsu|woody", "kimyasal|chemical"],
+ dikkat:"Merkezden dışa ilerle: önce aile (meyvemsi), sonra alt aile (kırmızı meyve), en son nota (ahududu). Emin olmadığın yerde ailede kal.",
+ kal:"Notayı bulamadığında o meyveyi yanında kokla ya da tat. Hafıza tazelenince nota kahvede belirginleşir."},
+{id:"asidite",g:"tat",ad:"Asidite",en:"Acidity",
+ tanim:"Ekşi tadın kahveye canlılık veren olumlu ifadesidir. İyisine parlaklık, kötüsüne ekşilik denir. Yoğunluk ve kalite ayrı şeylerdir: yüksek asidite tek başına iyi ya da kötü değildir.",
+ nasil:"Yudumun ilk anında ağzı sulandıran, “uyandıran” his. Ağzının ne kadar sulandığı yoğunluğu ölçmenin iyi bir yoludur. Karakteri meyve benzetmesiyle tarif et.",
+ olcek:["yumuşak, sakin, düz","canlı, dengeli","parlak, sulu (juicy), keskinliğe yakın"],
+ oe:["soft, mellow, low", "lively, balanced, medium", "bright, juicy, vibrant, high"],
+ v60:"Filtrenin yıldızıdır. Kalitesi tatlılıkla birlikte okunur: “olgun portakal gibi tatlı asidite” ile “limon kabuğu gibi sert” arasında fark vardır. Ilık geçişte yeniden değerlendir.",
+ esp:"Konsantre olduğu için çok daha sert algılanır. İyi espressoda asidite tatlılıkla sarılır (“meyve reçeli”). Kötüsünde dil ucunu yakan, tükürük bezlerini sıkan bir ekşilik olur. Under-extraction ile kolayca karışır.",
+ cva:"Acidity: yoğunluk 0–15. Affective’de kalite (1–9).",
+ iyi:["parlak|bright", "canlı|lively", "gevrek|crisp", "sulu|juicy", "tatlı-ekşi|sweet-tart", "mayhoş|tart", "şarapsı|winey", "zarif|delicate"],
+ kotu:["ekşi|sour", "keskin|sharp", "sirke gibi|vinegary", "sert|harsh", "düz/ölü|flat, dull"],
+ dikkat:"Tekil asit adı vermek yerine meyveyle anlat. Profesyoneller bile demlemede malik ya da laktik asidi ayırt edemiyor. Ekşilik çoğu zaman bir ekstraksiyon sorunudur, kahvenin karakteri değildir.",
+ kal:"Limon, portakal, yeşil elma ve üzümü yan yana tat. Her birinin ağızda nasıl başlayıp bittiğini not et."},
+{id:"tatlilik",g:"tat",ad:"Tatlılık",en:"Sweetness",
+ tanim:"Tatlı tadın ve karamel, bal, olgun meyve gibi tatlı aromaların yarattığı izlenimdir. Demlenmiş kahvede şeker çok azdır. Bu yüzden algının çoğu aromadan ve sert kenarları yuvarlamasından gelir.",
+ nasil:"Asidite ve acılığı yumuşatan, kenarları yuvarlayan his. Soğudukça artar. En iyi ılık ve soğuk geçişte okunur.",
+ olcek:["kuru, yavan","yumuşak, esmer şeker gibi","bal ya da reçel gibi, şekerlemeye yakın"],
+ oe:["dry, lacking", "mild, brown-sugar sweetness", "honeyed, jammy, candy-like"],
+ v60:"Asiditeyi dengeleyen unsurdur: “kayısı gibi olgun tatlılık”. Under-extraction tatlılığı ilk düşüren şeydir.",
+ esp:"Ana denge unsurudur, acılığı ve asiditeyi o tutar: “karamel, melas, kakao kreması”. Tatlılık yoksa shot ya ekşi ya acı kalır.",
+ cva:"Sweetness: yoğunluk 0–15. Profesyonellerin isteğiyle CVA’ya eklendi. Affective’de kalite (1–9).",
+ iyi:["olgun|ripe", "yuvarlak|round", "bal|honey", "karamel|caramel", "esmer şeker|brown sugar", "meyve şurubu|fruit syrup", "melas|molasses"],
+ kotu:["yok/kuru|lacking, dry", "yavan|bland", "bayık|cloying"],
+ dikkat:"Tatlı aroma ile tatlı tat aynı şey değildir. Vanilya kokusu tatlı hissettirir ama dilde tat oluşturmayabilir. Burnunu kapatıp tadınca kalan tatlılık, gerçek tattır.",
+ kal:"SCA’nın alıştırması: suyu 0, belirgin şekerli çözeltiyi yaklaşık 10 kabul ederek 0–15 ölçeğini kendi damağına sabitle."},
+{id:"aci",g:"tat",ad:"Acılık",en:"Bitterness",
+ tanim:"Beş temel tattan biridir. Kafein, trigonellin ve kavurma ürünlerinden gelir. Az ve dengeli acılık yapı ve derinlik verir, baskın acılık diğer notaları örter.",
+ nasil:"Gecikmeli gelir, yudumun sonunda ve yuttuktan sonra belirginleşir, uzun kalır. Acılık bir tattır. Burukluk ise kuruma hissidir, ikisini karıştırma.",
+ olcek:["hafif, arka planda","bitter çikolata ya da greyfurt kabuğu gibi yapı veren","baskın; kül, ilaç, tonik"],
+ oe:["light, subtle", "dark chocolate, grapefruit pith", "dominant, ashy, medicinal"],
+ v60:"Açık kavrumda düşük olmalıdır. Belirginse over-extraction, çok ince öğütüm ya da koyu kavrum düşün. Fazla acılık asiditeyi bastırır, fincan “düz” görünür.",
+ esp:"Doğal olarak daha yüksektir, önemli olan kalitesidir. “Bitter çikolata, kakao çekirdeği” olumlu, “yanık lastik, kül” olumsuzdur. Shot uzadıkça acılık artar.",
+ cva:"Ayrı ölçeği yok. Descriptive formda “Ana tatlar” içinde en baskın iki tattan biri olarak işaretlenir.",
+ iyi:["bitter çikolata|dark chocolate", "kakao|cocoa", "karamelize|caramelized", "greyfurt kabuğu|grapefruit pith", "dengeli|balanced"],
+ kotu:["yanık|burnt", "küllü|ashy", "odunsu|woody", "ilaç gibi|medicinal", "sert|harsh", "kalıcı ve kuru|lingering, dry"],
+ dikkat:"Koyu kavrum acılığı kavrulmuş aromalarla birlikte gelir. Acının ekstraksiyondan mı kavurmadan mı geldiğini anlamak için aynı kahveyi daha kaba öğütüp tekrar demle.",
+ kal:"Tonik suyu (kinin), %70’in üstünde bitter çikolata ve greyfurt kabuğu ile acılık ölçeğini kur."},
+{id:"buruk",g:"doku",ad:"Burukluk",en:"Astringency",
+ tanim:"Bir tat değil, dokunsal bir histir: dilde, yanaklarda ve diş etlerinde kuruma ve büzüşme. Tanenler ve benzeri polifenoller tükürükteki proteinlere bağlanarak oluşturur. Bunların çoğu ancak yüksek ekstraksiyonda fincana geçer.",
+ nasil:"Yuttuktan sonra ve bir sonraki yudumda birikerek hissedilir. Dilini damakta gezdir: pürüz ya da kuruma var mı?",
+ olcek:["çok hafif, çay benzeri bir yapı","belirgin kuruma","ağzı büzen, demli siyah çay ya da ham hurma gibi"],
+ oe:["slight, tea-like grip", "noticeable drying", "puckering, astringent"],
+ v60:"Hafif bir “çay gibi” yapı kabul görür. Belirgin kuruma çoğunlukla over-extraction, fazla ince partikül, uzun drawdown ya da çok sıcak su işaretidir.",
+ esp:"Acılıkla karışır. Kuru ve boş (hollow) bir bitiş over-extraction ya da kanallaşma işaretidir. Kanallaşmada aynı shot’ta hem ekşi hem kuru notalar görülür.",
+ cva:"Mouthfeel CATA: “Mouth-drying” (ağız kurutan).",
+ iyi:["hafif yapı|structure", "çay benzeri ince bitiş|tea-like finish"],
+ kotu:["kuru|dry", "büzen|puckering", "tebeşirsi|chalky", "pürüzlü|rough", "ham meyve|unripe fruit", "kağıt|papery"],
+ dikkat:"Ekşilik ağzı sulandırır, burukluk ağzı kurutur. Bu tek kural ikisini ayırmaya yeter. Acılıkla ayırmak için burnunu kapatıp yut: kalan şey kurumaysa burukluktur.",
+ kal:"Çok demli siyah çay, ham muz ve tanenli kırmızı şarap ile kuruma hissini tanı."},
+{id:"tuzlu",g:"tat",ad:"Tuzluluk ve umami",en:"Salty / Umami",
+ tanim:"CVA Descriptive formunda tuzlu, ekşi, tatlı, acı ve umami arasından en baskın iki tat seçilir. Kahvede tuzluluk çoğu zaman under-extraction işaretidir. Umami nadirdir, et suyu ya da domates gibi gelir.",
+ nasil:"Dilde mineral, “et suyu” benzeri bir his. Genellikle ekşilikle ve kısa bir finişle birlikte gelir.",
+ olcek:["fark edilmiyor","hafif tuzlu ya da mineral","belirgin tuzlu, et suyu"],
+ oe:["not detected", "slightly salty, mineral", "salty, brothy"],
+ v60:"Nadirdir. Çok kısa demlemelerde ya da çok kaba öğütümde görülebilir.",
+ esp:"Kısa ve hızlı akan shot’ta tipiktir. “Ekşi, tuzlu, kısa finiş” üçlüsü under-extraction’ın en net imzasıdır.",
+ cva:"Ana tatlar: tuzlu, ekşi, tatlı, acı ve umami içinden 2 tanesi seçilir.",
+ iyi:["hafif mineral|mineral", "tuzlu karamel gibi (nadir)|salted caramel"],
+ kotu:["tuzlu|salty", "et suyu|brothy", "sert mineral|harsh mineral"],
+ dikkat:"Su da etkiler: yüksek sodyumlu su tuzlu algı yaratabilir. Su tarifini değiştirmeden önce ekstraksiyonu dene.",
+ kal:"Bir litre suya bir tutam tuz katıp tuzluluğun eşiğini tanı."},
+{id:"govde",g:"doku",ad:"Gövde",en:"Body / Weight",
+ tanim:"Sıvının ağızdaki ağırlığı ve dolgunluğudur: sudan çaya, sütten kremaya ve şuruba uzanan bir eksen. Kaynakları çözünmüş katılar, yağlar, kolloidler, melanoidinler ve ince partiküllerdir.",
+ nasil:"Sıvıyı ağızda çevir, dili damağa bastır. Ne kadar “yer kapladığını” ve dilin üstünde ne kadar kaldığını hisset.",
+ olcek:["sulu, ince, çay gibi","sütümsü, yuvarlak","kremamsı, şurupsu, ağır"],
+ oe:["light, thin, tea-like", "medium, round", "full, creamy, syrupy, heavy"],
+ v60:"Kağıt filtre yağları ve partikülleri tuttuğu için gövde doğal olarak hafif ya da ortadır. Hedef “boş” değil “ince ama dolu” olmaktır: çay gibi ipeksi ya da sulu (juicy). Çok ağır bir V60 genelde ince partikül ve berraklık kaybı demektir.",
+ esp:"Yüksek konsantrasyon ve elekten geçen yağlar ve kolloidler gövdeyi ağırlaştırır. Şurupsu, kremamsı ve kaplayıcı olması beklenir. İnce ve sulu espresso bir kusurdur.",
+ cva:"Mouthfeel: yoğunluk 0–15. Affective’de kalite (1–9).",
+ iyi:["ipeksi|silky", "yuvarlak|round", "dolgun|full", "kremamsı|creamy", "şurupsu|syrupy", "kadifemsi|velvety", "sulu|juicy"],
+ kotu:["sulu, su gibi|watery", "ince|thin", "boş|hollow", "çamurlu|muddy", "ağır ve bayık|heavy, cloying"],
+ dikkat:"Gövde ile yoğunluk (strength) aynı şey değildir. Yoğunluk TDS’dir, yani tatların konsantrasyonu. Gövde ise dokunsal ağırlıktır. Gövde yoğunlukla artar ama aynı TDS’te farklı gövdeler mümkündür.",
+ kal:"Su, yağsız süt, tam yağlı süt ve krema dizisini sırayla tat. Bu dört nokta gövde ölçeğinin çapalarıdır."},
+{id:"doku",g:"doku",ad:"Doku ve viskozite",en:"Texture / Mouthfeel",
+ tanim:"Ağırlıktan bağımsız olarak hissin niteliğidir: pürüzsüz mü pürüzlü mü, yağlı mı kuru mu, akışkan mı yapışkan mı. Viskozite, sıvının akarken gösterdiği dirençtir.",
+ nasil:"Yutmadan önce dilini damakta sürt. Yuttuktan sonra dilde kalan filme bak. Şurup gibi yavaş mı akıyor, su gibi kaçıyor mu?",
+ olcek:["sulu, akışkan","ipeksi, kadifemsi","şurupsu, yağlı, kaplayıcı"],
+ oe:["watery, thin", "silky, velvety", "syrupy, oily, coating"],
+ v60:"İkincildir ama ayırt edicidir: ipeksi, sulu, çay benzeri. Pürüzlü ya da tebeşirsi bir his ince partikül, sert su ya da over-extraction işaretidir.",
+ esp:"Kritiktir. İyi espresso şurupsu, kremamsı ve uzun süre kaplayıcıdır. Viskozite, shot’ın yudumda yavaş akması ve dili sarmasıdır.",
+ cva:"Mouthfeel CATA: pürüzlü (kumlu, tebeşirsi), metalik, yağlı, pürüzsüz (kadifemsi, ipeksi, şurupsu), ağız kurutan.",
+ iyi:["ipeksi|silky", "kadifemsi|velvety", "kremamsı|creamy", "şurupsu|syrupy", "yuvarlak|round", "sulu|juicy"],
+ kotu:["pürüzlü|rough", "tebeşirsi|chalky", "kumlu|gritty", "metalik|metallic", "kuru|dry", "ince|thin"],
+ dikkat:"Ağırlık ve dokuyu ayrı yaz. “Hafif ama ipeksi” ya da “ağır ama boş” mümkündür. İyi bir V60 çoğu zaman “hafif ve ipeksi”dir.",
+ kal:"Kakao tozlu su (tebeşirsi), süt (pürüzsüz) ve birkaç damla yağlı su (yağlı) ile dokuları ayır."},
+{id:"clarity",g:"butun",ad:"Berraklık",en:"Clarity",
+ tanim:"Notaların birbirinden ayrışarak tek tek okunabilmesidir. CVA’da ayrı bir özellik değildir ama filtre kültürünün ve kavurucu notlarının ana kriterlerindendir. Yağ ve ince partikül (kolloid) arttıkça berraklık düşer. Gövde ile berraklık arasında bir takas vardır.",
+ nasil:"Her yudumda kaç nota sayabiliyorsun ve bunlar birbirinin önüne geçiyor mu? Notalar çamurlu bir blok mu, katman katman mı?",
+ olcek:["çamurlu, bulanık, bütün halinde","ana notalar seçilebiliyor","kristal gibi, her nota ayrı"],
+ oe:["muddy, muddled", "moderate clarity", "crystal clear, transparent, distinct"],
+ v60:"Birinci önceliktir. Kağıt filtre, homojen öğütüm, az ince partikül ve uygun su berraklığı artırır. Örnek: “Kristal berraklıkta, yasemin ve bergamot ayrı ayrı okunuyor.”",
+ esp:"Doğası gereği düşüktür, çünkü konsantrasyon ve yağlar notaları birleştirir. Burada berraklık “net bitiş” ve “sınırları belli tat” demektir. Açık kavrum, yüksek ekstraksiyon sepetleri ve daha uzun oranlar (1:2,5–1:3) berraklığı artırır, gövdeyi azaltır.",
+ cva:"Resmi bir özellik değil. Flavor ve Overall kalite puanına yansır.",
+ iyi:["berrak|clear", "şeffaf|transparent", "ayrışmış|distinct", "net|crisp", "tanımlı|defined", "katmanlı|layered"],
+ kotu:["çamurlu|muddy", "bulanık|cloudy", "karışık|muddled", "kapalı|muted"],
+ dikkat:"Berraklık ile temizlik farklıdır. Temiz bir kahve bulanık olabilir. Berrak bir kahve de bir kusuru çok net gösterebilir. Berraklık hafiflik de demek değildir.",
+ kal:"Aynı kahveyi V60’ta ve French press’te yan yana demle. Her birinde kaç nota sayabildiğini yaz."},
+{id:"temiz",g:"butun",ad:"Temizlik",en:"Clean cup",
+ tanim:"Kahveye ait olmayan, kusurdan kaynaklanan tatların yokluğudur: küf, fenol, ferment kusuru, çiğ patates, toprak. Eski SCA formunda her fincan temiz ya da değil diye puanlanırdı. CVA’da kusurlu ve uniform olmayan fincanlar ayrıca işaretlenir.",
+ nasil:"İlk yudumdan bitişe kadar sor: bu kahveye ait olmayan bir şey var mı? Kusurlar soğudukça belirginleşir.",
+ olcek:["kirli, kusurlu","küçük bir parazit, hafif bayatlık","tertemiz, pürüzsüz bitiş"],
+ oe:["dirty, defective", "slight off-note, a bit stale", "clean, pristine"],
+ v60:"Berraklık yüksek olduğu için kusurlar da net görünür. Tek bir patates tatlı çekirdek bile fincanı belirgin biçimde etkiler.",
+ esp:"Konsantrasyon kusurları büyütür. Fenolik ya da küflü notalar sütün içinde bile kaybolmaz.",
+ cva:"Affective formda kusurlu fincan (küflü, fenolik, patates) ve uniform olmayan fincan işaretlenir. Her biri puandan düşülür.",
+ iyi:["temiz|clean", "net|crisp", "saf|pure", "kusursuz|flawless"],
+ kotu:["kirli|dirty", "küflü|musty", "topraksı|earthy", "fenolik|phenolic", "çiğ patates|raw potato", "çuval|baggy", "bayat|stale"],
+ dikkat:"Funky ile kirli aynı şey değildir. Temiz bir ferment (şarap, rom) bir karakterdir. Sirke, çürük meyve ve kompost ise kusurdur. Karar için bitişe bak.",
+ kal:"İki ay önce açılmış bir paketle taze bir kahveyi yan yana tat. Bayatlığın kartonsu dilini öğren."},
+{id:"finis",g:"butun",ad:"Finiş",en:"Aftertaste / Finish",
+ tanim:"Yuttuktan ya da tükürdükten sonra ağızda ve burunda kalan tat ve aromadır. İki boyutu vardır: süre ve kalite. Tatlı mı kalıyor, acı ve kuru mu?",
+ nasil:"Yut, ağzını kapalı tut ve burnundan nefes ver. Hangi nota kalıyor, zamanla değişiyor mu? Örneğin bergamottan bala, oradan kakaoya geçiyor mu?",
+ olcek:["kısa, kesik, hemen kayboluyor","orta, tatlı","uzun, gelişen, rezonanslı"],
+ oe:["short, abrupt", "medium, sweet", "long, lingering, resonant"],
+ v60:"Uzun, temiz ve tatlı olmalı: “bal ve çay yaprağına dönen uzun finiş”. Kısa ve ekşi bitiş under-extraction, kuru ve acı bitiş over-extraction işaretidir.",
+ esp:"Espressonun finişi dakikalarca sürebilir. Kalitesi kritiktir: “kakao ve karamelde uzun, tatlı finiş” idealdir, “acı, küllü, kuru” olumsuzdur. WBC 2024’ten beri espressoda finiş “Taste Experience” içinde puanlanıyor.",
+ cva:"Aftertaste: yoğunluk 0–15 ve CATA. Affective’de kalite (1–9).",
+ iyi:["uzun|long", "tatlı|sweet", "temiz|clean", "rezonanslı|resonant", "gelişen|evolving", "zarif|delicate"],
+ kotu:["kısa|short", "kesik|abrupt", "boş|hollow", "acı|bitter", "küllü|ashy", "kuru|dry", "metalik|metallic", "ekşi|sour"],
+ dikkat:"Uzunluk tek başına kalite değildir. En kötü finiş, uzun süren kötü bir finiştir. Süreyi ve kaliteyi ayrı ayrı yaz.",
+ kal:"Her yudumdan sonra üç nefes say. Kalan notayı ve ne kadar sürdüğünü not et."},
+{id:"denge",g:"butun",ad:"Denge",en:"Balance",
+ tanim:"Tatlılık, asidite, acılık, gövde ve aromanın birbirini tamamlaması, hiçbirinin taşmamasıdır. WBC espresso formu bunu tatlı, asit ve acı dengesi olarak “Taste Experience” altında değerlendirir.",
+ nasil:"Yudumun hangi anında bir şey çıkıntı yapıyor? Asidite tatlılığın önüne mi geçiyor, acılık bitişi mi bastırıyor?",
+ olcek:["dengesiz, bir unsur baskın","uyumlu ama bir tarafa yatkın","bütünlüklü, yuvarlak, uyumlu"],
+ oe:["unbalanced", "harmonious but leaning", "well-balanced, round, integrated"],
+ v60:"Asidite ile tatlılık ekseni öne çıkar. İdeal: “parlak asidite olgun tatlılıkla sarılmış”.",
+ esp:"Üç ayaklıdır: tatlılık, asidite ve acılık, üstüne doku. İyi espresso ne ekşidir ne acı. Tatlılık ikisini birbirine bağlar.",
+ cva:"Ayrı özellik değil. Overall içinde değerlendirilir. Eski SCA formunda ayrı puandı.",
+ iyi:["dengeli|balanced", "uyumlu|harmonious", "yuvarlak|round", "bütünlüklü|integrated"],
+ kotu:["ekşiye yatkın|sour-leaning", "acıya yatkın|bitter-leaning", "düz|flat", "dağınık|disjointed"],
+ dikkat:"Denge “her şey ortada” demek değildir. Kenya’nın yüksek asiditesi tatlılık ve gövdeyle taşınıyorsa kahve dengelidir.",
+ kal:"Aynı kahveyi üç farklı öğütümle demle ve dengenin nasıl kaydığını tat."},
+{id:"karmasik",g:"butun",ad:"Karmaşıklık",en:"Complexity",
+ tanim:"Notaların sayısı, katmanları ve fincanın soğurken nasıl değiştiğidir. Resmi bir CVA özelliği değildir, Overall kalite puanına yansır.",
+ nasil:"Sıcak, ılık ve soğukta notalar değişiyor mu? Yeni notalar açılıyor mu, kahve tek boyutlu mu kalıyor?",
+ olcek:["tek boyutlu, basit","birkaç katman","katmanlı, her sıcaklıkta yeni bir yüz"],
+ oe:["one-dimensional, simple", "some layers", "complex, layered, evolving"],
+ v60:"Soğuma eğrisinde en iyi okunur: “sıcakken çiçeksi, ılıkken şeftali, soğurken çay yaprağına dönüyor”.",
+ esp:"Shot hızlı soğuduğu için değişim yudumdan yuduma okunur. Bazı WBC yarışmacıları hakemlerden soğumayı beklemelerini ister.",
+ cva:"Ayrı özellik değil. Overall içinde değerlendirilir.",
+ iyi:["karmaşık|complex", "katmanlı|layered", "gelişen|evolving", "derin|deep", "şaşırtıcı|surprising"],
+ kotu:["basit|simple", "tek boyutlu|one-dimensional", "düz|flat", "statik|static"],
+ dikkat:"Karmaşıklık kafa karışıklığı demek değildir. Çok nota var ama berraklık yoksa “karmaşık” yerine “bulanık” yaz.",
+ kal:"Aynı fincanı üç sıcaklıkta tat, notaları üç sütuna yaz."},
+{id:"funky",g:"butun",ad:"Funky / fermente",en:"Funk / Ferment",
+ tanim:"Resmi bir terim değildir. Specialty dünyasında yoğun meyvemsi, şarapsı ya da alkolsü (boozy) notalar için kullanılan halk dilidir. Natural, anaerobik ve karbonik maserasyon gibi işlemlerden gelir.",
+ nasil:"Burunda rom, şarap, likör ya da tropik meyve. Dilde yumuşak, laktik bir asit. Sonra bitişe bak: tatlı ve temizse karakterdir, sirke, kompost ya da çürük meyveyse kusurdur.",
+ olcek:["hafif şarapsı nüans","belirgin şarap ya da rom, meyve bombası","baskın, likörlü, kahveyi örtüyor"],
+ oe:["subtle winey hint", "winey, boozy, fruit bomb", "dominant, liqueur-like, overfermented"],
+ v60:"En iyi burada okunur ve en keyifli burada olur: “rom-üzüm, tarçın, ananas; temiz ve tatlı bitiş”. Berraklık yüksek olduğundan aşırı ferment de net görünür.",
+ esp:"Konsantrasyonla katlanır. Az funky bir natural bile espressoda likör gibi gelebilir. Sütle bazen peynirimsi ya da ekşi süt algısı yaratır.",
+ cva:"CATA: Sour/Fermented altında Fermented. WCR sözlüğünde Alkol/Fermente ailesi (şarapsı, viski, fermente, aşırı olgun).",
+ iyi:["şarapsı|winey", "romlu|boozy, rum-like", "likörlü|liqueur-like", "tropik|tropical", "laktik|lactic", "temiz ferment|clean ferment"],
+ kotu:["sirke|vinegar", "aseton|acetone", "çürük meyve|rotten fruit", "kompost|compost", "turşu|pickled", "peynirimsi|cheesy"],
+ dikkat:"Kişisel ve kültürel tercihe çok bağlıdır. Yoğunluğu ve beğeniyi ayrı yaz: “funk yoğunluğu 11/15, kalite 6/9”. CVA’nın Descriptive/Affective ayrımı tam da bunun için var.",
+ kal:"Kırmızı şarap, rom-üzüm, ananas suyu ve elma sirkesini yan yana kokla. Temiz ferment ile kusurun sınırını gör."}
+];
+let cur="asidite";
+function drawChips(){
+  $("#chipWrap").innerHTML=GRP.map(g=>`<div class="chipGrp"><h4>${g[1]}</h4><div class="chips">`+ATTR.filter(a=>a.g===g[0]).map(a=>`<button type="button" class="chip" style="--cc:${g[3]}" data-a="${a.id}" aria-pressed="${a.id===cur}">${a.ad}<i class="en">${a.en}</i></button>`).join("")+`</div></div>`).join("");
+}
+function cardBody(a,back){
+  const g=GRP.find(x=>x[0]===a.g);
+  return `<div class="panHead"><h3>${a.ad}</h3><span class="mute">${a.en}</span><span class="tag ${g[2]}">${g[1]}</span></div>
+  <p style="max-width:none">${a.tanim}</p>
+  <dl class="kv"><dt>Nasıl algılanır</dt><dd>${a.nasil}</dd><dt>CVA formunda</dt><dd>${a.cva}</dd></dl>
+  <p class="lbl" style="margin:10px 0 0">Ölçek dili</p>
+  <div class="scale"><div><b>Düşük · low</b>${a.olcek[0]}<i class="en">${a.oe[0]}</i></div><div><b>Orta · medium</b>${a.olcek[1]}<i class="en">${a.oe[1]}</i></div><div><b>Yüksek · high</b>${a.olcek[2]}<i class="en">${a.oe[2]}</i></div></div>
+  <div class="meth"><div class="${mode==="v60"?"on":""}"><h4>V60’ta ${mode==="v60"?"<span>seçili</span>":""}</h4>${a.v60}</div><div class="${mode==="esp"?"on":""}"><h4>Espressoda ${mode==="esp"?"<span>seçili</span>":""}</h4>${a.esp}</div></div>
+  <div class="two" style="gap:16px"><div><p class="lbl">Olumlu ifadeler <i class="en">positive</i></p>${a.iyi.map(t=>tg(t,"t-iyi")).join("")}</div><div><p class="lbl">Olumsuz ifadeler <i class="en">negative</i></p>${a.kotu.map(t=>tg(t,"t-kotu")).join("")}</div></div>
+  <dl class="kv" style="margin-top:12px"><dt>Dikkat</dt><dd>${a.dikkat}</dd><dt>Kalibrasyon</dt><dd>${a.kal}</dd></dl>`+(back?`
+  <p class="small" style="margin:6px 0 0"><a href="#heat">↑ Zaman çizgisine dön</a></p>`:"");
+}
+function drawAttr(){$("#pan").innerHTML=cardBody(ATTR.find(x=>x.id===cur),true);}
+$("#chipWrap").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;cur=b.dataset.a;drawChips();drawAttr();});
+
+/* ---------- iki fincan ---------- */
+const PV=[["Berraklık ve temizlik|clarity, clean cup","Notaların ayrışması, kusursuzluk."],["Asidite kalitesi|acidity quality","Parlak mı, ekşi mi? Tatlılıkla birlikte oku."],["Tatlılık|sweetness","Asiditeyi saran olgunluk."],["Lezzet ve karmaşıklık|flavor, complexity","Soğuma eğrisi boyunca açılan notalar."],["Finiş|finish","Uzun, temiz, tatlı."],["Gövde ve doku|body, mouthfeel","Hafif ama dolu, ipeksi ya da sulu."]];
+const PE=[["Tat dengesi|taste balance","Tatlı, asit ve acı birbirini tutuyor mu?"],["Doku ve viskozite|texture, viscosity","Şurupsu, kremamsı, kaplayıcı."],["Finişin kalitesi|finish quality","Kakao ve karamelde uzun mu, küllü mü?"],["Lezzet yoğunluğu|flavor intensity","Birleşik, pişmiş notalar: reçel, karamel, kakao."],["Asidite kalitesi|acidity quality","Tatlılıkla sarılmış canlılık mı, dil yakan ekşilik mi?"],["Berraklık|clarity","Net sınırlar, temiz bitiş."]];
+const SAME=[
+["Hafif gövde|light body","Çoğu zaman olumlu: çay gibi, zarif, berraklığı destekler.","Kusur: ince, sulu. Düşük doz, uzun oran ya da under-extraction düşün."],
+["Yüksek asidite|high acidity","Beklenir: açık kavrumun ve yüksek rakımın imzası. Kalitesine bak.","Tatlılıkla sarılmazsa hızla ekşiye döner. Önce tatlılığı kontrol et."],
+["Belirgin acılık|pronounced bitterness","Şüphe: over-extraction, çok ince öğütüm ya da koyu kavrum.","Kaliteliyse (kakao, bitter çikolata) yapının parçasıdır."],
+["Düşük berraklık|low clarity","Ciddi eksiktir: öğütüm, ince partikül, su ya da filtreyi kontrol et.","Olağandır. Sınırların netliğine ve temiz bitişe bak."],
+["Kremamsı ya da şurupsu doku|creamy / syrupy texture","Nadirdir. Metal filtre, yüksek doz ya da ince partikül çamuru olabilir.","Hedeftir. Yokluğu eksik sayılır."],
+["Uzun finiş|long finish","Tatlı ve temizse en değerli özelliklerden biridir.","Olağandır, dakikalarca sürebilir. Belirleyici olan kalitesidir."],
+["Funky|funky","Okunaklı ve keyifli bir karakterdir, aşırısı da net görünür.","Katlanır, likör gibi gelir. Sütle risk taşır."],
+["Kuru bitiş|dry finish","Over-extraction, ince partikül, uzun drawdown.","Over-extraction ya da kanallaşma (ekşiyle birlikteyse)."]
+];
+$("#pV").innerHTML=PV.map(p=>`<li><b>${two(p[0])}</b>${p[1]}</li>`).join("");
+$("#pE").innerHTML=PE.map(p=>`<li><b>${two(p[0])}</b>${p[1]}</li>`).join("");
+$("#sameT tbody").innerHTML=SAME.map(r=>`<tr><td><b>${two(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+
+/* ---------- pairs ---------- */
+const PAIRS=[
+["Asidite|acidity","Ekşilik|sourness","İkisi de ekşi tattır. Asiditeye tatlılık eşlik eder ve ağız hoş bir şekilde sulanır. Ekşilik tatlılıksız, keskin ve kısadır, çoğu zaman under-extraction’dan gelir.","Bir tutam şekerle tat. Asidite meyveye dönüşür, ekşilik sadece yumuşar."],
+["Acılık|bitterness","Burukluk|astringency","Acılık dilde gecikmeli gelen bir tattır. Burukluk dokunsal bir kurumadır. Biri tat, öbürü his.","Yut ve burnunu kapat. Kalan şey tatsa acılık, kurumaysa burukluk."],
+["Ekşilik|sourness","Burukluk|astringency","İkisi de “sert” hissettirir ve kolayca karışır.","Ağzın sulanıyorsa ekşilik, kuruyorsa burukluk."],
+["Gövde|body","Yoğunluk|strength","Yoğunluk çözünmüş madde oranıdır (TDS), yani tatların konsantrasyonu. Gövde dokunsal ağırlıktır.","Fincanı biraz sıcak suyla incelt. Tatlar azalır ama doku niteliği (ipeksi) çoğu zaman kalır."],
+["Gövde|body","Doku|texture","Gövde ne kadar ağır olduğunu, doku nasıl hissettirdiğini anlatır.","Notunu iki kelimeyle yaz: “hafif + ipeksi”, “ağır + pürüzlü”."],
+["Berraklık|clarity","Temizlik|clean cup","Berraklık notaların ayrışmasıdır, temizlik kusurun yokluğudur.","Temiz ama bulanık bir Brezilya ile berrak ama patates kusurlu bir Ruanda aynı masada olabilir."],
+["Tatlı tat|sweet taste","Tatlı aroma|sweet aroma","Vanilya, karamel ve bal kokuları dilde tat olmadan da tatlı hissettirir.","Burnunu kıstırıp yudumla. Kalan tatlılık gerçek tattır."],
+["Funky|funky","Ferment kusuru|over-fermented","Temiz ferment şarap, rom ve tropik meyvedir. Kusur sirke, aseton, çürük meyve ve kompost gibi gelir.","Bitişe bak: tatlı ve temizse karakter, ekşi ve kirli kalıyorsa kusur."],
+["Kavurma acılığı|roast bitterness","Ekstraksiyon acılığı|extraction bitterness","Biri kavurma derecesinden, öbürü demlemeden gelir.","Daha kaba öğüt ya da suyu 2–3°C soğut. Acılık kalıyorsa kaynak kavurmadır."],
+["Az ekstraksiyon|under-extraction","Aşırı ekstraksiyon|over-extraction","İkisi de “kötü” tadar. Under: ekşi, tuzlu, ince, kısa finiş. Over: acı, kuru, boş, kötü ama uzun finiş.","İkisini birden tadıyorsan (ekşi ve kuru) sorun düzensiz ekstraksiyon ya da kanallaşmadır."]
+];
+$("#pairs").innerHTML=PAIRS.map(p=>`<div class="card pair"><h3>${two(p[0])} <i>ile</i> ${two(p[1])}</h3><p>${p[2]}</p><p class="test"><b>Test:</b> ${p[3]}</p></div>`).join("");
+
+/* ---------- aroma families ---------- */
+const FAM=[
+{id:"cicek",ad:"Çiçeksi",en:"Floral",c:"#c94f8c",alt:[["Siyah çay","","Black tea",""],["Çiçeksi","papatya, gül, yasemin","Floral","chamomile, rose, jasmine"]],kay:"Yıkanmış Etiyopya, Gesha, yüksek rakım ve açık kavrum.",v:"Narin ve uçucudur. Sıcak ile ılık arasında, berrak fincanda en iyi okunur.",e:"Çiçek balı ya da bergamotlu bal gibi tatlı bir forma döner. Koyu kavrumda kaybolur."},
+{id:"meyve",ad:"Meyvemsi",en:"Fruity",c:"#d1363a",alt:[["Kırmızı meyve","böğürtlen, ahududu, yaban mersini, çilek","Berry","blackberry, raspberry, blueberry, strawberry"],["Kuru meyve","kuru üzüm, kuru erik","Dried fruit","raisin, prune"],["Diğer meyve","hindistan cevizi, kiraz, nar, ananas, üzüm, elma, şeftali, armut","Other fruit","coconut, cherry, pomegranate, pineapple, grape, apple, peach, pear"],["Narenciye","greyfurt, portakal, limon, misket limonu","Citrus fruit","grapefruit, orange, lemon, lime"]],kay:"Natural işlem kırmızı ve kuru meyveyi, yıkanmış yüksek rakım kahveler narenciye ve taş meyveyi öne çıkarır.",v:"Taze meyve olarak okunur: şeftali, kırmızı erik, limon kabuğu.",e:"Pişmiş meyveye döner: reçel, komposto, kurutulmuş meyve, meyveli çikolata."},
+{id:"ferment",ad:"Ekşi / Fermente",en:"Sour / Fermented",c:"#c99a00",alt:[["Ekşi","ekşi aromatikler, asetik, bütirik, izovalerik, sitrik, malik asit","Sour","sour aromatics, acetic, butyric, isovaleric, citric, malic acid"],["Alkol / Fermente","şarapsı, viski, fermente, aşırı olgun","Alcohol / Fermented","winey, whiskey, fermented, overripe"]],kay:"Natural, anaerobik ve karbonik maserasyon. Aşırısı işleme kusurudur.",v:"Şarap, rom ve likör olarak net okunur. Aşırısı sirke ya da aseton olarak hemen fark edilir.",e:"Katlanır ve likör ya da rom gibi gelir. Sütle ekşi süt riski taşır."},
+{id:"yesil",ad:"Yeşil / Bitkisel",en:"Green / Vegetative",c:"#4b8a36",alt:[["Yeşil","zeytinyağı, çiğ, az olgun, bezelye kabuğu, taze, koyu yeşil","Green","olive oil, raw, under-ripe, peapod, fresh, dark green"],["Bitkisel","saman, ot, fasulyemsi","Vegetative","hay-like, herb-like, beany"]],kay:"Az gelişmiş kavrum ve ham kirazlar. Kenya’daki “domates yaprağı” ise karakter sayılabilir.",v:"Berraklık yüksek olduğundan hemen sezilir. Az gelişmiş kavrumun ilk işaretidir.",e:"Ekşilik ve kurumayla birleşir, açık kavrum espressoda çiğ bir kenar bırakır."},
+{id:"diger",ad:"Diğer",en:"Papery/Musty, Chemical",c:"#3a8590",alt:[["Kağıtsı / Küflü","bayat, karton, kağıt, odunsu, küflü-nemli, küflü-tozlu, küflü-topraksı, hayvansı, et suyu, fenolik","Papery / Musty","stale, cardboard, papery, woody, moldy-damp, musty-dusty, musty-earthy, animalic, meaty-brothy, phenolic"],["Kimyasal","acı, tuzlu, ilaç gibi, petrol, kauçuk, kokarca","Chemical","bitter, salty, medicinal, petroleum, rubber, skunky"]],kay:"Çoğunlukla kusurdur: depolama, nem, bayatlık, fenolik (Rio) kusur.",v:"Net görünür. Gördüğün an not et.",e:"Konsantrasyonla büyür, sütte bile kaybolmaz."},
+{id:"kavrulmus",ad:"Kavrulmuş",en:"Roasted",c:"#7d4a2a",alt:[["Tütün","pipo tütünü, tütün","Tobacco","pipe tobacco, tobacco"],["Yanık","keskin, küllü, isli, kavrulmuş","Burnt","acrid, ashy, smoky, brown roast"],["Tahıl","tahıl, malt","Cereal","grain, malt"]],kay:"Kavurma derecesi ve gelişim. Tahıl ve malt az gelişmiş, isli ve küllü koyu ya da yanık kavrumu gösterir.",v:"Açık kavrumda arka planda kalmalıdır. Belirginse kavurmayı ya da over-extraction’ı düşün.",e:"Klasik espresso karakterinin parçasıdır. Kakao ve tütün olumlu, kül ve yanık lastik olumsuzdur."},
+{id:"baharat",ad:"Baharat",en:"Spices",c:"#b0412b",alt:[["Keskin / Biber","keskin, karabiber","Pungent / Pepper","pungent, pepper"],["Kahverengi baharat","anason, muskat, tarçın, karanfil","Brown spice","anise, nutmeg, cinnamon, clove"]],kay:"Bazı Endonezya, Yemen ve anaerobik lotlar. Kavurmanın orta bölgesi.",v:"Finişte tarçın ya da karanfil olarak belirir.",e:"Kakaoyla birleşip baharatlı çikolataya döner."},
+{id:"findik",ad:"Fındıksı / Kakao",en:"Nutty / Cocoa",c:"#6b4228",alt:[["Fındıksı","yer fıstığı, fındık, badem","Nutty","peanuts, hazelnut, almond"],["Kakao","çikolata, bitter çikolata","Cocoa","chocolate, dark chocolate"]],kay:"Brezilya ve Orta Amerika, orta kavrum, Maillard ürünleri.",v:"Yuvarlak ve rahat ama daha az berrak bir profil verir.",e:"Espressonun omurgasıdır. Sütle en iyi taşınan ailedir."},
+{id:"tatli",ad:"Tatlı",en:"Sweet",c:"#d9771f",alt:[["Esmer şeker","melas, akçaağaç şurubu, karamelize, bal","Brown sugar","molasses, maple syrup, caramelized, honey"],["Vanilya","vanilya, vanilin","Vanilla","vanilla, vanillin"],["Genel tatlı","genel tatlılık, tatlı aromatikler","Overall sweet","overall sweet, sweet aromatics"]],kay:"Olgun kiraz, iyi gelişmiş kavrum ve doğru ekstraksiyon.",v:"Bal ve esmer şeker olarak asiditeyi sarar.",e:"Karamel ve melas olarak acılığı dengeler."}
+];
+let fcur="meyve";
+function drawFam(){
+  $("#famChips").innerHTML=FAM.map(f=>`<button type="button" class="chip fam" style="--cc:${f.c}" data-f="${f.id}" aria-pressed="${f.id===fcur}"><span class="famDot"></span>${f.ad}<i class="en">${f.en}</i></button>`).join("");
+  const f=FAM.find(x=>x.id===fcur);
+  $("#famPan").innerHTML=`<div class="panHead"><h3><span class="famDot" style="--cc:${f.c};width:16px;height:16px"></span>${f.ad}</h3><span class="mute">${f.en}</span></div>
+  <div class="subs">${f.alt.map(s=>`<div><b>${s[0]}<i class="en">${s[2]||""}</i></b>${s[1]||"<span class='mute'>alt nota yok</span>"}${s[3]?`<i class="en enl">${s[3]}</i>`:""}</div>`).join("")}</div>
+  <dl class="kv"><dt>Tipik kaynak</dt><dd>${f.kay}</dd><dt>V60’ta</dt><dd>${f.v}</dd><dt>Espressoda</dt><dd>${f.e}</dd></dl>`;
+}
+$("#famChips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;fcur=b.dataset.f;drawFam();});
+const ACID=[["Limon / misket limonu|lemon, lime","keskin, kısa, parlak","yıkanmış Etiyopya, Kenya"],["Portakal / mandalina|orange, tangerine","tatlı, yuvarlak, sulu","Kolombiya, Orta Amerika"],["Greyfurt|grapefruit","ekşi, ardından hafif acı kabuk","Kenya"],["Yeşil elma|green apple","gevrek, canlı, temiz","yüksek rakım, yıkanmış"],["Taş meyve (şeftali, kayısı)|stone fruit","yumuşak, tatlı-ekşi","Etiyopya, Panama"],["Üzüm / şarap|grape, winey","yuvarlak, hafif kurutan bitiş","natural, Kenya"],["Kırmızı / siyah meyve|berry, blackcurrant","tatlı-ekşi, yoğun, “mürekkepli”","Kenya, natural"],["Kola gibi|cola-like","köpüklü, tatlı-ekşi (fosforik denir)","Kenya"],["Laktik / yoğurt|lactic, yogurt","yumuşak, kremamsı","anaerobik, uzun fermantasyon"],["Sirke (asetik)|vinegar, acetic","azı canlılık katar, çoğu kusurdur","aşırı fermente lotlar"]];
+$("#acidT tbody").innerHTML=ACID.map(r=>`<tr><td><b>${two(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+const LAD=["Su gibi|watery","Çay gibi|tea-like","İpeksi|silky","Sulu|juicy","Yuvarlak|round","Kadifemsi|velvety","Kremamsı|creamy","Şurupsu|syrupy","Yağlı, ağır|oily, heavy"];
+$("#ladder").innerHTML=LAD.map((l,i)=>`<span style="--i:${i}" class="${i>=1&&i<=5?"v6":""} ${i>=4?"ex":""}"><span>${two(l)}</span></span>`).join("");
+
+/* ---------- diagnosis ---------- */
+const DIAG=[
+["Ekşi, tuzlu, ince, kısa finiş|sour, salty, thin, short finish","Under-extraction|under-extraction","Daha ince öğüt, suyu 1–2°C ısıt, temas süresini uzat.","Daha ince öğüt, oranı uzat (ör. 1:2 → 1:2,3), sıcaklığı artır."],
+["Acı, kuru, boş (hollow), kötü ama uzun finiş|bitter, dry, hollow, harsh finish","Over-extraction|over-extraction","Daha kaba öğüt, sıcaklığı düşür, drawdown’u kısalt.","Daha kaba öğüt, oranı kısalt, sıcaklığı düşür."],
+["Hem ekşi hem kuru ya da acı|sour and dry at once","Düzensiz ekstraksiyon, kanallaşma|uneven extraction, channeling","Yatağı düzle (swirl), ince partikülü azalt, filtreyi iyi ıslat.","Dağıtım (WDT), düzgün tamp, preinfüzyon. Sepeti kontrol et."],
+["Sulu ve hafif ama dengeli|weak but balanced","Düşük yoğunluk (TDS)|low strength","Oranı sıkılaştır (ör. 1:16 → 1:15).","Dozu artır ya da oranı kısalt."],
+["Çimen, bezelye, saman, ekmek ya da tahıl|grassy, peas, straw, bready","Az gelişmiş kavrum|underdeveloped roast","Daha yüksek ekstraksiyon kısmen kurtarır. Asıl çözüm kavurmada.","Uzun oran ve yüksek sıcaklık yardımcı olur, ama espresso az gelişmişliği pek affetmez."],
+["Düz, kartonsu, tatlılığı düşük, boş|flat, papery, hollow","Baked kavrum (RoR çöküşü ya da düzleşmesi)|baked roast","Demlemeyle düzelmez.","Demlemeyle düzelmez."],
+["Küllü, isli, yanık, keskin|ashy, smoky, burnt, acrid","Scorched ya da çok koyu kavrum|scorched, over-roasted","Kaba öğütüm ve düşük sıcaklık acıyı azaltır.","Kısa oran, düşük sıcaklık. Sütlü içecekte kullan."],
+["Sirke, aseton, çürük meyve, kompost|vinegar, acetone, rotten fruit","Ferment kusuru (yeşil çekirdek)|over-fermented","Düzelmez.","Düzelmez, konsantrasyonla büyür."],
+["Çiğ patates, bezelye (tek tek fincanlarda)|potato, pea","Patates tadı kusuru (Büyük Göller: Ruanda, Burundi)|potato taste defect","Düzelmez. Fincandan fincana değişir, uniformity sorunudur.","Düzelmez. Tek bir çekirdek bütün shot’ı etkiler."],
+["Küflü, topraksı, rutubetli|musty, earthy, moldy","Küf ya da kötü depolama|mold, poor storage","Düzelmez.","Düzelmez."],
+["İlaç, yara bandı, iyot|medicinal, phenolic","Fenolik (Rio) kusur|phenolic, Rio","Düzelmez.","Düzelmez."],
+["Kartonsu, bayat, aromasız|stale, cardboard","Bayatlık, oksidasyon|staling, oxidation","Taze kahve kullan, saklama koşullarını kontrol et.","Taze kahve kullan. Crema da incelir."],
+["Metalik|metallic","Su, kireç ya da makine kalıntısı|water, scale, residue","Suyu tek başına tat, ekipmanı temizle.","Grup başlığını ve sepeti temizle, kireç çöz, suyu kontrol et."]
+];
+$("#diagT tbody").innerHTML=DIAG.map(r=>`<tr><td><b>${two(r[0])}</b></td><td>${two(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+
+/* ---------- samples ---------- */
+const SM=[
+{t:"Etiyopya",s:"yıkanmış, açık kavrum",name:"Etiyopya, yıkanmış, açık kavrum",
+ v60:"Kuru kokuda yasemin ve bergamot, ıslak kokuda şeftali ve bal. Sıcakken çiçeksi ve çay benzeri, ılındıkça şeftali ve limon kabuğu açılıyor. Asidite parlak ama sert değil: olgun limon ve bergamot gibi, tatlılıkla sarılmış (yoğunluk 10/15, kalite 8/9). Gövde hafif, çay gibi ipeksi. Berraklık çok yüksek, notalar tek tek okunuyor. Finiş orta-uzun, bal ve oolong çayına dönüyor, kuruma yok. Acılık neredeyse yok. Denge: asidite önde ama tatlılık ve finiş onu taşıyor.",
+ esp:"Notalar birleşiyor: bergamot reçeli, şeftali kompostosu, çiçek balı. Asidite canlı. Tatlılık yeterliyse limonlu-ballı bir denge kuruluyor, kısa çekildiğinde dil ucunda ekşiliğe dönüyor. Doku orta ve ipeksi, klasik şurupsu değil: açık kavrumlu Etiyopya’dan beklenen bu. Finiş tatlı, çay yaprağı, çok hafif kuruma. Sütte zor. Düz içim için daha uzun oran daha iyi.",
+ dk:["Asiditeyi ekşilikten ayırmak için ılık geçişi bekle.","Espressoda 1:2,5–1:3 oran berraklık kazandırır ama gövdeyi azaltır.","Çiçeksi notalar koyu kavrumda ilk kaybolan şeydir."],
+ p:{v60:{v:{koku:12,lez:11,asid:10,tat:9,aci:2,bur:1,govde:6,clar:13,funk:1,finis:10},f:["cicek","meyve","tatli"],a:"Narenciye",d:["İpeksi"],t:["Tatlı","Ekşi"],n:"yasemin, bergamot, şeftali ve oolong çayı",af:[7,7,8,7,7,7,6,7]},
+    esp:{v:{koku:13,lez:12,asid:10,tat:8,aci:4,bur:2,govde:8,clar:7,funk:1,finis:11},f:["cicek","meyve","tatli"],a:"Narenciye",d:["İpeksi"],t:["Ekşi","Tatlı"],n:"bergamot reçeli, şeftali kompostosu ve çiçek balı",af:[7,7,7,7,7,6,6,7]}}},
+{t:"Kenya",s:"yıkanmış, SL28/SL34",name:"Kenya, yıkanmış, SL28/SL34",
+ v60:"Siyah frenk üzümü, domates yaprağı ve greyfurt. Asidite çok yüksek ve sulu (13/15), kalitesi yüksek, kırmızı-siyah meyve karakterinde. Tatlılık esmer şeker düzeyinde. Gövde orta, sulu (juicy). Berraklık yüksek. Finiş uzun: frenk üzümü ve hafif greyfurt kabuğu acılığı. Domates yaprağı ve hafif umami bu profilin karakteri, kusur değil.",
+ esp:"Asidite yoğunlaşıyor: frenk üzümü reçeli. Tatlılık zayıf kalırsa keskin ve ekşi oluyor. Doku orta-dolgun, sulu. Acılık greyfurt kabuğu gibi, finiş uzun. Denge ince bir çizgide: sıcaklığı 1–2°C artırmak ve oranı biraz uzatmak tatlılığı açıyor.",
+ dk:["Yüksek asidite burada kalite göstergesi. Tatlılık eşlik ediyorsa “ekşi” yazma.","Domates yaprağını yeşil/bitkisel kusurla karıştırma: bağlam ve bitiş belirler.","Espressoda tatlılık 7’nin altına düşerse shot ekşiye döner."],
+ p:{v60:{v:{koku:11,lez:12,asid:13,tat:8,aci:3,bur:2,govde:7,clar:12,funk:1,finis:11},f:["meyve","yesil","tatli"],a:"Kırmızı/siyah meyve",d:["Sulu"],t:["Ekşi","Tatlı"],n:"siyah frenk üzümü, domates yaprağı, greyfurt ve esmer şeker",af:[7,7,7,7,7,8,6,6]},
+    esp:{v:{koku:12,lez:13,asid:13,tat:7,aci:5,bur:3,govde:9,clar:7,funk:1,finis:12},f:["meyve","tatli"],a:"Kırmızı/siyah meyve",d:["Sulu"],t:["Ekşi","Tatlı"],n:"frenk üzümü reçeli, greyfurt kabuğu ve melas",af:[6,7,7,7,6,6,6,6]}}},
+{t:"Kolombiya",s:"anaerobik natural",name:"Kolombiya, anaerobik natural",
+ v60:"Burunda rom-üzüm, tarçın ve ananas, ıslak kokuda likörlü kiraz. Fermente karakter yoğun (11/15) ama bitiş tatlı ve temiz: bu karakter, kusur değil. Asidite laktik ve yumuşak, yoğurtlu meyve gibi. Tatlılık yüksek, şurup gibi. Gövde orta, kremamsı. Berraklık orta: fermente notalar köken karakterini kısmen örtüyor. Soğudukça hafif aseton belirirse not et, çünkü sınır orası.",
+ esp:"Likör gibi: vişne likörü, rom, kakao. Tatlılık ve doku çok yüksek, şurupsu. Fermente karakter katlanıyor. Düz espresso etkileyici ama sütte peynirimsi ya da ekşi süt riski var. Finiş uzun, tarçın ve şarap.",
+ dk:["Yoğunluğu ve beğeniyi ayrı yaz: funk 11/15, beğeni 6/9 olabilir.","Bitiş temiz ve tatlı mı? Karakter ile kusur arasındaki çizgi orada.","Soğuk geçişte aseton ya da sirke çıkıyorsa temizlik puanını düşür."],
+ p:{v60:{v:{koku:14,lez:13,asid:8,tat:12,aci:2,bur:1,govde:8,clar:8,funk:11,finis:11},f:["meyve","ferment","baharat","tatli"],a:"Laktik",d:["Kremamsı"],t:["Tatlı","Ekşi"],n:"rom-üzüm, tarçın, ananas ve likörlü kiraz",af:[6,8,8,7,6,6,7,8]},
+    esp:{v:{koku:14,lez:14,asid:7,tat:13,aci:4,bur:2,govde:12,clar:5,funk:12,finis:12},f:["meyve","ferment","baharat","findik"],a:"Laktik",d:["Şurupsu","Kremamsı"],t:["Tatlı","Ekşi"],n:"vişne likörü, rom, kakao ve tarçın",af:[6,7,7,7,6,6,8,8]}}},
+{t:"Brezilya",s:"natural, orta kavrum",name:"Brezilya, natural, Yellow Bourbon, orta kavrum",
+ v60:"Fındık, sütlü çikolata ve karamel. Asidite düşük ve yumuşak (4/15). Tatlılık orta-yüksek. Gövde orta-dolgun, yuvarlak. Berraklık orta, notalar bütün halinde geliyor. Finiş orta, kakaoda. Temiz ve kusursuz ama tek boyutlu, karmaşıklık düşük.",
+ esp:"Klasik profil: kakao, fındık ezmesi, karamel. Doku kremamsı ve şurupsu, acılık orta ve kaliteli (bitter çikolata). Denge yüksek, sütle çok iyi. Düşük asidite burada eksik değil, profilin parçası.",
+ dk:["Düşük asidite filtrede “düz”, espressoda “yuvarlak” okunur. Kelimeyi yönteme göre seç.","Temiz ama bulanık bir fincan: berraklık ile temizliği ayır.","Espressoda acılığın kalitesine bak: kakao mı, kül mü?"],
+ p:{v60:{v:{koku:9,lez:8,asid:4,tat:9,aci:4,bur:1,govde:9,clar:6,funk:1,finis:8},f:["findik","tatli"],a:"",d:["Kadifemsi"],t:["Tatlı","Acı"],n:"fındık, sütlü çikolata ve karamel",af:[6,6,6,6,6,5,7,7]},
+    esp:{v:{koku:10,lez:10,asid:4,tat:11,aci:6,bur:1,govde:12,clar:5,funk:1,finis:10},f:["findik","tatli","kavrulmus"],a:"",d:["Kremamsı","Şurupsu"],t:["Tatlı","Acı"],n:"kakao, fındık ezmesi ve karamel",af:[6,6,6,6,6,5,7,7]}}}
+];
+let scur=0;
+function drawSample(){
+  $("#sTabs").innerHTML=SM.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===scur}">${s.t}<small>${s.s}</small></button>`).join("");
+  const s=SM[scur];
+  $("#sPan").innerHTML=`<div class="meth" style="margin-top:0"><div class="${mode==="v60"?"on":""} tn"><h4>V60 notu</h4><p>${s.v60}</p><button type="button" class="btn ghost" data-load="${scur}|v60">V60 notunu forma yükle</button></div><div class="${mode==="esp"?"on":""} tn"><h4>Espresso notu</h4><p>${s.esp}</p><button type="button" class="btn ghost" data-load="${scur}|esp">Espresso notunu forma yükle</button></div></div>
+  <div class="card" style="margin-top:4px"><h3 style="font-size:18px">Tadımcı neye dikkat etti</h3><ul style="margin:0;padding-left:20px">${s.dk.map(d=>`<li>${d}</li>`).join("")}</ul></div>`;
+}
+$("#sTabs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;scur=+b.dataset.s;drawSample();});
+$("#sPan").addEventListener("click",e=>{const b=e.target.closest("[data-load]");if(!b)return;const [i,m]=b.dataset.load.split("|");loadSample(+i,m);(matchMedia("(max-width:900px)").matches?$("#oNote"):$("#form")).scrollIntoView({block:"start"});});
+
+/* ---------- form ---------- */
+const SL=[["koku","Koku","aroma"],["lez","Lezzet","flavor"],["asid","Asidite","acidity"],["tat","Tatlılık","sweetness"],["aci","Acılık","bitterness"],["bur","Burukluk","astringency"],["govde","Gövde","body"],["clar","Berraklık","clarity"],["funk","Fermente","funky"],["finis","Finiş","aftertaste"]];
+const ZONE={v60:{koku:[7,13],lez:[7,13],asid:[6,12],tat:[7,13],aci:[0,4],bur:[0,3],govde:[4,8],clar:[9,15],funk:[0,8],finis:[7,13]},
+            esp:{koku:[8,14],lez:[9,15],asid:[5,11],tat:[8,14],aci:[3,8],bur:[0,4],govde:[9,14],clar:[4,10],funk:[0,8],finis:[9,15]}};
+const W={
+ koku:["neredeyse kapalı","sönük","net ve okunur","yoğun","fincandan taşan, çok yoğun"],
+ lez:["silik","sade, az notalı","tanımlı","yoğun ve katmanlı","çok yoğun, katman katman"],
+ asid:{v60:["düz, neredeyse hissedilmiyor","yumuşak ve sakin","canlı ve dengeli","parlak ve sulu","çok parlak, keskinliğe yakın"],esp:["düz","yumuşak ve yuvarlak","canlı","belirgin ve parlak","çok yüksek, keskin"]},
+ tat:["kuru, neredeyse yok","hafif","yumuşak, esmer şeker gibi","belirgin, bal gibi","çok yüksek, şurup ya da reçel gibi"],
+ aci:{v60:["yok","arka planda hafif","fark edilir","belirgin","baskın"],esp:["yok denecek kadar az","hafif, yapı veren","orta, bitter çikolata gibi","belirgin","baskın"]},
+ bur:["yok","çok hafif, çay benzeri","belirgin bir kuruma","güçlü kuruma","ağzı büzecek kadar güçlü"],
+ govde:{v60:["sulu, çok ince","hafif, çay gibi","orta, ipeksi","dolgun","ağır (filtre için fazla)"],esp:["sulu ve ince (espresso için zayıf)","hafif","orta, kremamsı","dolgun, şurupsu","çok yoğun, kaplayıcı"]},
+ clar:{v60:["düşük; notalar birbirine karışmış","sınırlı; notalar bütün halinde geliyor","orta; ana notalar seçilebiliyor","yüksek; notalar tek tek ayrışıyor","kristal gibi; her nota ayrı"],esp:["düşük; notalar tek blok halinde","sınırlı, espresso için olağan","orta; ana notalar seçilebiliyor","espresso için dikkat çekici derecede yüksek","olağanüstü; filtreye yakın bir ayrışma"]},
+ funk:["yok, temiz","hafif bir şarapsı nüans","belirgin fermente karakter","yoğun, likörlü","baskın; fermente notalar kahveyi örtüyor"],
+ finis:["çok kısa, kesik","kısa","orta uzunlukta","uzun","çok uzun, rezonanslı"]
+};
+const ACH=["Narenciye","Portakal-mandalina","Yeşil elma","Taş meyve","Üzüm-şarap","Kırmızı/siyah meyve","Kola gibi","Laktik"];
+const ACHT={"Narenciye":"limon ve bergamot","Portakal-mandalina":"portakal","Yeşil elma":"yeşil elma","Taş meyve":"şeftali","Üzüm-şarap":"üzüm","Kırmızı/siyah meyve":"frenk üzümü","Kola gibi":"kola","Laktik":"yoğurtlu meyve"};
+const DK=["İpeksi","Kadifemsi","Kremamsı","Şurupsu","Sulu","Yağlı","Pürüzlü","Metalik","Kurutan"];
+const DKE={"İpeksi":"silky","Kadifemsi":"velvety","Kremamsı":"creamy","Şurupsu":"syrupy","Sulu":"juicy","Yağlı":"oily","Pürüzlü":"rough","Metalik":"metallic","Kurutan":"mouth-drying"};
+const ACE={"Narenciye":"citrus","Portakal-mandalina":"orange","Yeşil elma":"green apple","Taş meyve":"stone fruit","Üzüm-şarap":"grape, winey","Kırmızı/siyah meyve":"berry","Kola gibi":"cola-like","Laktik":"lactic"};
+const TSE={"Tuzlu":"salty","Ekşi":"sour","Tatlı":"sweet","Acı":"bitter","Umami":"umami"};
+const TS=["Tuzlu","Ekşi","Tatlı","Acı","Umami"];
+const AFF=["Genel","Fragrance","Aroma","Lezzet","Finiş","Asidite","Doku","Tatlılık"];
+const AFL=["","son derece düşük","çok düşük","orta derecede düşük","biraz düşük","ne yüksek ne düşük","biraz yüksek","orta derecede yüksek","çok yüksek","son derece yüksek"];
+const blank=()=>({name:"",notes:"",v:{koku:7,lez:7,asid:7,tat:7,aci:3,bur:2,govde:mode==="v60"?6:10,clar:mode==="v60"?10:6,funk:1,finis:7},f:[],a:"",d:[],t:[],af:[6,6,6,6,6,6,6,6],u:0,dd:0});
+let st=blank();
+const lv=x=>x<=2?0:x<=5?1:x<=9?2:x<=12?3:4;
+const w=(k,x)=>Array.isArray(W[k])?W[k][lv(x)]:W[k][mode][lv(x)];
+
+$("#sliders").innerHTML=SL.map(s=>`<div class="sl"><label for="r_${s[0]}">${s[1]}<i class="en">${s[2]}</i></label><output id="o_${s[0]}" for="r_${s[0]}"></output><input type="range" min="0" max="15" step="1" id="r_${s[0]}" data-k="${s[0]}"></div>`).join("");
+$("#cFam").innerHTML=FAM.map(f=>`<button type="button" class="chip" style="--cc:${f.c}" data-cf="${f.id}" aria-pressed="false">${f.ad}<i class="en">${f.en}</i></button>`).join("");
+$("#cAcid").innerHTML=ACH.map(a=>`<button type="button" class="chip" data-ca="${a}" aria-pressed="false">${a}<i class="en">${ACE[a]}</i></button>`).join("");
+$("#cDoku").innerHTML=DK.map(a=>`<button type="button" class="chip" data-cd="${a}" aria-pressed="false">${a}<i class="en">${DKE[a]}</i></button>`).join("");
+$("#cTaste").innerHTML=TS.map(a=>`<button type="button" class="chip" data-ct="${a}" aria-pressed="false">${a}<i class="en">${TSE[a]}</i></button>`).join("");
+$("#aff").innerHTML=AFF.map((a,i)=>`<div><label for="af_${i}">${a}</label><select id="af_${i}" data-af="${i}">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n} · ${AFL[n]}</option>`).join("")}</select></div>`).join("");
+const cnt=[0,1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join("");
+$("#fU").innerHTML=cnt;$("#fD").innerHTML=cnt;
+$("#fLoad").innerHTML=`<option value="">Seç…</option>`+SM.map((s,i)=>`<option value="${i}|v60">${s.t} · V60</option><option value="${i}|esp">${s.t} · Espresso</option>`).join("");
+
+function save(){try{localStorage.setItem("fincanForm",JSON.stringify({st,mode}))}catch(e){}}
+function syncForm(){
+  $("#fName").value=st.name;$("#fNotes").value=st.notes;
+  SL.forEach(s=>{$("#r_"+s[0]).value=st.v[s[0]];$("#o_"+s[0]).textContent=st.v[s[0]];});
+  $$("[data-cf]").forEach(b=>b.setAttribute("aria-pressed",st.f.includes(b.dataset.cf)));
+  $$("[data-ca]").forEach(b=>b.setAttribute("aria-pressed",st.a===b.dataset.ca));
+  $$("[data-cd]").forEach(b=>b.setAttribute("aria-pressed",st.d.includes(b.dataset.cd)));
+  $$("[data-ct]").forEach(b=>b.setAttribute("aria-pressed",st.t.includes(b.dataset.ct)));
+  st.af.forEach((v,i)=>{$("#af_"+i).value=v;});
+  $("#fU").value=st.u;$("#fD").value=st.dd;
+}
+function note(){
+  const v=st.v,s=[];
+  const fam=st.f.map(id=>FAM.find(f=>f.id===id).ad.toLocaleLowerCase("tr"));
+  s.push(`Koku ${w("koku",v.koku)}${fam.length?`; ${list(fam)} ${fam.length>1?"aileleri":"ailesi"} öne çıkıyor`:""}.`);
+  s.push(st.notes.trim()?`Ağızda ${st.notes.trim()}; lezzet ${w("lez",v.lez)}.`:`Lezzet ${w("lez",v.lez)}.`);
+  let a=`Asidite ${w("asid",v.asid)}`;
+  if(st.a&&v.asid>=3)a+=` (${ACHT[st.a]} gibi)`;
+  if(v.asid>=9&&v.tat<=5)a+=`, fakat tatlılık zayıf kaldığı için ekşiliğe kayıyor`;
+  else if(v.asid>=7&&v.tat>=10)a+=`; olgun bir tatlılıkla sarılmış`;
+  s.push(a+".");
+  s.push(`Tatlılık ${w("tat",v.tat)}.`);
+  let g=`Gövde ${w("govde",v.govde)}`;
+  if(st.d.length)g+=`; doku ${list(st.d.map(x=>x.toLocaleLowerCase("tr")))}`;
+  s.push(g+".");
+  s.push(`${mode==="v60"?"Berraklık":"Netlik"} ${w("clar",v.clar)}.`);
+  s.push(`Acılık ${w("aci",v.aci)}, burukluk ${w("bur",v.bur)}.`);
+  if(v.funk>=3)s.push(`Fermente karakter: ${w("funk",v.funk)}.`);
+  let f=`Finiş ${w("finis",v.finis)}`;
+  if(v.aci>=10||v.bur>=8)f+=`; kuru ve acı kalıyor`;else if(v.tat>=9&&v.bur<=4)f+=`; tatlı ve temiz bitiyor`;
+  s.push(f+".");
+  if(st.t.length)s.push(`Baskın temel tat${st.t.length>1?"lar":""}: ${list(st.t.map(x=>x.toLocaleLowerCase("tr")))}.`);
+  const bal=mode==="v60"?(v.tat>=v.asid-3&&v.aci<=5&&v.bur<=4):(v.tat>=7&&v.aci<=9&&v.bur<=5&&!(v.asid>=11&&v.tat<=8));
+  if(bal)s.push(mode==="v60"?(v.clar>=10?"Genel olarak dengeli, berrak ve okunaklı bir fincan.":"Genel olarak dengeli ama notaları daha az ayrışan, rahat bir fincan."):(v.govde>=10?"Genel olarak dokusu güçlü, tatlılıkla bağlanmış dengeli bir shot.":"Genel olarak dengeli ama dokusu hafif bir shot."));
+  else{const d=[["asiditeye",v.asid-v.tat],["acılığa",v.aci+(mode==="v60"?3:0)-v.tat/2],["kurumaya",v.bur*1.4-v.tat/2]].sort((x,y)=>y[1]-x[1])[0][0];s.push(`Genel olarak denge ${d} doğru kayıyor.`);}
+  return s.join(" ");
+}
+function diag(){
+  const v=st.v,E=mode==="esp",o=[];
+  if(v.asid>=9&&v.tat<=5&&v.finis<=6)o.push(E?"Ekşi, tatlılık düşük, finiş kısa: under-extraction olası. Daha ince öğüt, oranı uzat (ör. 1:2 → 1:2,3), sıcaklığı artır.":"Ekşi, tatlılık düşük, finiş kısa: under-extraction olası. Daha ince öğüt, suyu 1–2°C ısıt, temas süresini uzat.");
+  if(v.aci>=10||v.bur>=8)o.push(E?"Acılık ya da kuruma yüksek: over-extraction olası. Daha kaba öğüt, oranı kısalt, sıcaklığı düşür.":"Acılık ya da kuruma yüksek: over-extraction olası. Daha kaba öğüt, sıcaklığı düşür, drawdown’u kısalt.");
+  if(v.asid>=9&&v.bur>=6)o.push(E?"Hem ekşi hem kuru: kanallaşma şüphesi. WDT, düzgün tamp ve preinfüzyon dene.":"Hem ekşi hem kuru: düzensiz ekstraksiyon şüphesi. Yatağı düzle, ince partikülü azalt.");
+  if(!E&&v.govde>=12&&v.clar<=6)o.push("Filtre için ağır ve bulanık: ince partikül çamuru, öğütücü ayarı ya da filtre kağıdını kontrol et.");
+  if(!E&&v.clar<=4)o.push("Berraklık düşük: öğütüm homojenliğini, su sertliğini ve kağıt filtreyi kontrol et.");
+  if(E&&v.govde<=5)o.push("Espresso için ince gövde: dozu artır ya da oranı kısalt. Kahve çok açık kavrumlu ya da bayat olabilir.");
+  if(v.funk>=10)o.push("Fermente karakter yüksek: bitişe bak. Tatlı ve temizse karakter, sirke, aseton ya da çürük meyve varsa ferment kusuru.");
+  if(v.koku<=4)o.push("Aroma zayıf: kavurma tarihini ve saklama koşullarını kontrol et, bayatlık olası.");
+  if(st.d.includes("Metalik"))o.push("Metalik his: suyu tek başına tat, kireç ve makine kalıntısını kontrol et.");
+  if(st.d.includes("Pürüzlü"))o.push("Pürüzlü doku: ince partikül, çok sert su ya da over-extraction.");
+  if(st.t.includes("Tuzlu"))o.push(E?"Tuzluluk espressoda çoğu zaman under-extraction imzasıdır. Önce oranı uzatıp tekrar tat.":"Tuzluluk: kısa temas ya da kaba öğütüm olabilir. Su sodyumunu da kontrol et.");
+  if(!o.length)o.push("Belirgin bir ekstraksiyon sorunu görünmüyor. Tek bir değişkenle (öğütüm ya da oran) ince ayar yap ve farkı tat.");
+  return o;
+}
+function renderOut(){
+  const M=mode==="v60"?"V60":"Espresso";
+  const nm=st.name.trim()||"İsimsiz kahve";
+  const txt=note();
+  $("#oNote").innerHTML=`<h3>${esc(nm)} · ${M}</h3><p style="margin:0;max-width:none">${esc(txt)}</p>`;
+  $("#oNote").dataset.copy=`${nm} · ${M}\n${txt}`;
+  $("#oDiag").innerHTML=diag().map(d=>`<li>${esc(d)}</li>`).join("");
+  $("#oBars").innerHTML=SL.map(s=>{const v=st.v[s[0]],z=ZONE[mode][s[0]],ok=v>=z[0]&&v<=z[1];return `<div class="bar"><span>${s[1]}</span><div class="tr"><div class="z" style="left:${z[0]/15*100}%;width:${(z[1]-z[0])/15*100}%"></div><div class="f ${ok?"ok":""}" style="width:${Math.max(v/15*100,1.5)}%"></div></div><b>${v}</b></div>`}).join("");
+  const sum=st.af.reduce((a,b)=>a+b,0);
+  const sc=0.65625*sum+52.75-2*st.u-4*st.dd;
+  $("#oScore").textContent=sc.toFixed(2).replace(".",",");
+  $("#oScoreTxt").textContent=`8 kalite puanı toplamı ${sum}${st.u?`, ${st.u} uniform olmayan`:""}${st.dd?`, ${st.dd} kusurlu fincan`:""}`;
+  save();
+}
+function setMode(m){
+  $("#prV").classList.toggle("on",m==="v60");$("#prE").classList.toggle("on",m==="esp");
+  $("#uTip").textContent=m==="v60"?"V60’ta: tek demleme tek fincandır. Uniformity için aynı çekirdekten 3 ayrı V60 ya da yan yana küçük bir cupping yap. Yoksa 0 bırak.":"Espressoda: uniformity için 2–3 shot çek. Kanallaşan shot’ı tekrar çek, kusur sayma.";
+  mode=m;
+  $$(".sw [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+  drawHeat();drawAttr();drawSample();renderOut();
+}
+function loadSample(i,m){
+  const p=SM[i].p[m];
+  st={name:SM[i].name,notes:p.n,v:{...p.v},f:[...p.f],a:p.a,d:[...p.d],t:[...p.t],af:[...p.af],u:0,dd:0};
+  syncForm();setMode(m);
+}
+$$(".sw [data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("#sliders").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;st.v[k]=+e.target.value;$("#o_"+k).textContent=e.target.value;renderOut();});
+$("#fName").addEventListener("input",e=>{st.name=e.target.value;renderOut();});
+$("#fNotes").addEventListener("input",e=>{st.notes=e.target.value;renderOut();});
+$("#fLoad").addEventListener("change",e=>{if(!e.target.value)return;const [i,m]=e.target.value.split("|");loadSample(+i,m);e.target.value="";});
+function tog(arr,x,max){const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else{arr.push(x);if(max&&arr.length>max)arr.shift();}}
+$("#cFam").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;tog(st.f,b.dataset.cf);syncForm();renderOut();});
+$("#cAcid").addEventListener("click",e=>{const b=e.target.closest("[data-ca]");if(!b)return;st.a=st.a===b.dataset.ca?"":b.dataset.ca;syncForm();renderOut();});
+$("#cDoku").addEventListener("click",e=>{const b=e.target.closest("[data-cd]");if(!b)return;tog(st.d,b.dataset.cd);syncForm();renderOut();});
+$("#cTaste").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!b)return;tog(st.t,b.dataset.ct,2);syncForm();renderOut();});
+$("#aff").addEventListener("change",e=>{const i=e.target.dataset.af;if(i===undefined)return;st.af[+i]=+e.target.value;renderOut();});
+$("#fU").addEventListener("change",e=>{st.u=+e.target.value;renderOut();});
+$("#fD").addEventListener("change",e=>{st.dd=+e.target.value;renderOut();});
+$("#fReset").addEventListener("click",()=>{st=blank();syncForm();renderOut();});
+$("#fCopy").addEventListener("click",()=>{const t=$("#oNote").dataset.copy||"";const ok=()=>{$("#copyMsg").textContent="Not panoya kopyalandı."};const no=()=>{$("#copyMsg").textContent="Kopyalanamadı. Metni seçip elle kopyala."};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}});
+
+/* ---------- boot ---------- */
+$$("table.stack").forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.l=h[i]||"";}));});
+drawChips();drawFam();
+let saved=null;try{saved=JSON.parse(localStorage.getItem("fincanForm")||"null")}catch(e){}
+if(saved&&saved.st&&saved.st.v){st=saved.st;mode=saved.mode==="esp"?"esp":"v60";syncForm();setMode(mode);}
+else{loadSample(0,"v60");}
+}
+</script>
+</body>
+</html>
