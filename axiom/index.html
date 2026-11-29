@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>axiom</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c313a; --ink:#e8e6e3;
+          --dim:#9aa0aa; --yes:#7bc47f; --no:#e07a6a; --accent:#7fa8e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.45 system-ui, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:0; letter-spacing:2px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+         padding:12px 0; border-bottom:1px solid var(--line); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:760px){ .cols{ grid-template-columns:1fr; }
+    .mini{ min-height:38px; padding:8px 12px; font-size:14px; }
+    .node .head select.mini{ max-width:150px; }
+    input#probe{ min-height:42px; font-size:16px; }
+    button{ min-height:42px; } }
+  .panel { background:var(--panel); border:1px solid var(--line);
+           border-radius:10px; padding:14px; min-width:0; }
+  .panel select, .panel input { max-width:100%; min-width:0; }
+  .node .head select.mini { max-width:150px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px;
+       color:var(--dim); margin:0 0 10px; }
+  input, select, button { background:#262a31; color:var(--ink);
+         border:1px solid var(--line); border-radius:6px; padding:7px 10px;
+         font:inherit; }
+  button { cursor:pointer; background:#2f3b52; border-color:#3a4766; }
+  button:hover { background:#384664; }
+  button.primary { background:#3d5a96; border-color:#4a6cb0; }
+  .row { display:flex; gap:8px; margin-bottom:10px; }
+  .row input { flex:1; }
+  ul.log { list-style:none; margin:0; padding:0; max-height:280px; overflow:auto; }
+  ul.log li { display:flex; justify-content:space-between; padding:4px 6px;
+              border-bottom:1px solid var(--line); font-family:ui-monospace,monospace; }
+  .yes { color:var(--yes); } .no { color:var(--no); }
+  .builder { font-family:ui-monospace,monospace; font-size:14px; }
+  .node { border-left:2px solid var(--line); padding-left:10px; margin:6px 0; }
+  .node > .head { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .mini { padding:3px 6px; font-size:13px; }
+  #feedback { margin-top:10px; padding:10px; border-radius:8px; display:none; }
+  #feedback.show { display:block; }
+  #feedback.ok { background:#1e3320; border:1px solid #2f5233; }
+  #feedback.bad { background:#33211e; border:1px solid #52302f; }
+  #feedback.info { background:#22303f; border:1px solid #33475c; }
+  .score { margin-left:auto; font-family:ui-monospace,monospace; color:var(--dim); }
+  .score b { color:var(--ink); }
+  ol.howto { color:var(--dim); font-size:13px; padding-left:18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <h1>axiom</h1>
+    <label>seed <input id="seed" value="7" size="6"></label>
+    <label>tier <select id="tier">
+      <option value="1">1 · one predicate</option>
+      <option value="2" selected>2 · two combined</option>
+      <option value="3">3 · nested</option>
+    </select></label>
+    <button id="newgame" class="primary">new game</button>
+    <span class="score">probes <b id="nprobes">0</b> · wrong <b id="nwrong">0</b> · score <b id="nscore">0</b></span>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>probe the hidden rule</h2>
+      <div class="row">
+        <input id="probe" placeholder="a string over a, b, c (max length 8)" maxlength="8" spellcheck="false">
+        <button id="probebtn">probe</button>
+      </div>
+      <ul id="probes" class="log"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>your rule</h2>
+      <div id="builder" class="builder"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="submitbtn" class="primary">submit rule</button>
+        <button id="clearbtn">start over</button>
+      </div>
+      <div id="feedback"></div>
+    </section>
+  </div>
+
+  <ol class="howto">
+    <li>The hidden rule sorts every string over a, b, c (length at most 8) into accept or reject.</li>
+    <li>Probe strings to see how the rule answers. The empty string counts too.</li>
+    <li>Build your guess in the rule panel, no syntax to learn. It must match the hidden rule on all 9841 strings, exactly.</li>
+    <li>Scoring: 1 point per probe, 2 per wrong guess. A wrong guess always names a counterexample for free. Lower is better.</li>
+  </ol>
+</main>
+<script>/* axiom engine - browser runtime.
+ * Semantics mirror the Python package (domain order, rule language,
+ * filters, scoring). The PRNG is this runtime's own string-seeded
+ * xmur3+sfc32: a seed replays the same game in any browser, but seeds
+ * do NOT produce the same rule as the Python runtime. */
+"use strict";
+(function (root) {
+
+// ---------- deterministic PRNG ----------
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function () {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  };
+}
+function sfc32(a, b, c, d) {
+  return function () {
+    a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+    const t = (a + b | 0) + d | 0;
+    d = d + 1 | 0;
+    a = b ^ b >>> 9;
+    b = c + (c << 3) | 0;
+    c = (c << 21 | c >>> 11) + t | 0;
+    return (t >>> 0) / 4294967296;
+  };
+}
+function makeRng(seedStr) {
+  const f = xmur3(seedStr);
+  const u = sfc32(f(), f(), f(), f());
+  return {
+    random: u,
+    randint(a, b) { return a + Math.floor(u() * (b - a + 1)); },
+    choice(arr) { return arr[Math.floor(u() * arr.length)]; }
+  };
+}
+
+// ---------- domain ----------
+const LETTERS = "abc", MAX_LEN = 8;
+const STRINGS = [""];
+for (let n = 1; n <= MAX_LEN; n++) {
+  const total = 3 ** n;
+  for (let i = 0; i < total; i++) {
+    let s = "";
+    for (let k = 0; k < n; k++) s += LETTERS[Math.floor(i / 3 ** (n - 1 - k)) % 3];
+    STRINGS.push(s);
+  }
+}
+const SIZE = STRINGS.length;              // 9841
+const FULL = (1n << BigInt(SIZE)) - 1n;
+const INDEX = new Map(STRINGS.map((w, i) => [w, i]));
+
+const POP8 = new Uint8Array(256);
+for (let i = 1; i < 256; i++) POP8[i] = POP8[i >> 1] + (i & 1);
+function popcount(x) {
+  let c = 0;
+  while (x) { c += POP8[Number(x & 255n)]; x >>= 8n; }
+  return c;
+}
+function lowestBitIndex(x) { // x != 0n
+  let i = 0;
+  while ((x & 255n) === 0n) { x >>= 8n; i += 8; }
+  let b = Number(x & 255n);
+  while (!(b & 1)) { b >>= 1; i++; }
+  return i;
+}
+
+function validString(s) {
+  return typeof s === "string" && s.length <= MAX_LEN &&
+         [...s].every(c => LETTERS.includes(c));
+}
+
+// ---------- rule language ----------
+const ATOM_ARITIES = { "len": 1, "len-min": 1, "len-max": 1, "starts": 1,
+                       "ends": 1, "has": 1, "count": 2, "count-min": 2 };
+const MAX_LEN_TEXT = 4000, MAX_DEPTH = 24, MAX_NODES = 400;
+
+class RuleSyntaxError extends Error {}
+
+function evaluate(rule, s, depth = 0) {
+  if (depth > MAX_DEPTH) throw new Error("rule nested too deeply");
+  const op = rule[0];
+  switch (op) {
+    case "len": return s.length === rule[1];
+    case "len-min": return s.length >= rule[1];
+    case "len-max": return s.length <= rule[1];
+    case "starts": return s.startsWith(rule[1]);
+    case "ends": return s.endsWith(rule[1]);
+    case "has": return s.includes(rule[1]);
+    case "count": return s.split(rule[1]).length - 1 === rule[2];
+    case "count-min": return s.split(rule[1]).length - 1 >= rule[2];
+    case "not": return !evaluate(rule[1], s, depth + 1);
+    case "and": return rule.slice(1).every(p => evaluate(p, s, depth + 1));
+    case "or": return rule.slice(1).some(p => evaluate(p, s, depth + 1));
+  }
+  throw new Error("bad rule node: " + op);
+}
+
+function toSexp(rule) {
+  const op = rule[0];
+  if (op === "and" || op === "or")
+    return "(" + op + " " + rule.slice(1).map(toSexp).join(" ") + ")";
+  if (op === "not") return "(not " + toSexp(rule[1]) + ")";
+  return "(" + op + " " + rule.slice(1).join(" ") + ")";
+}
+
+function atom(x, what) {
+  if (what === "int") {
+    if (!/^-?\d+$/.test(x)) throw new RuleSyntaxError("expected an integer, got " + x);
+    return parseInt(x, 10);
+  }
+  if (typeof x !== "string" || !x || [...x].some(c => !LETTERS.includes(c)))
+    throw new RuleSyntaxError("expected " + what + " over {a,b,c}, got " + x);
+  return x;
+}
+
+function node(op, args) {
+  if (op in ATOM_ARITIES) {
+    if (args.length !== ATOM_ARITIES[op])
+      throw new RuleSyntaxError(op + " takes " + ATOM_ARITIES[op] + " argument(s)");
+    if (op === "len" || op === "len-min" || op === "len-max") {
+      const n = atom(args[0], "int");
+      if (!(0 <= n && n <= 8)) throw new RuleSyntaxError(op + " bound outside 0..8");
+      return [op, n];
+    }
+    if (op === "starts" || op === "ends") {
+      const c = atom(args[0], "a letter");
+      if (c.length !== 1) throw new RuleSyntaxError(op + " takes a single letter");
+      return [op, c];
+    }
+    if (op === "has") {
+      const sub = atom(args[0], "a substring");
+      if (sub.length > 8) throw new RuleSyntaxError("substring longer than 8");
+      return [op, sub];
+    }
+    const c = atom(args[0], "a letter"), n = atom(args[1], "int");
+    if (!(0 <= n && n <= 8)) throw new RuleSyntaxError("count outside 0..8");
+    return [op, c, n];
+  }
+  if (op === "not") {
+    if (args.length !== 1 || !Array.isArray(args[0]))
+      throw new RuleSyntaxError("not takes one rule");
+    return ["not", args[0]];
+  }
+  if (op === "and" || op === "or") {
+    if (args.length < 2 || !args.every(Array.isArray))
+      throw new RuleSyntaxError(op + " takes two or more rules");
+    return [op, ...args];
+  }
+  throw new RuleSyntaxError("unknown operator " + op);
+}
+
+function parse(text) {
+  if (typeof text !== "string")
+    throw new RuleSyntaxError("rule must be text");
+  if (text.length > MAX_LEN_TEXT)
+    throw new RuleSyntaxError("rule text longer than " + MAX_LEN_TEXT + " characters");
+  const tokens = text.replaceAll("(", " ( ").replaceAll(")", " ) ")
+                     .split(/\s+/).filter(t => t);
+  let pos = 0, nodes = 0;
+  function one(depth) {
+    if (depth > MAX_DEPTH) throw new RuleSyntaxError("rule nested deeper than " + MAX_DEPTH);
+    if (pos >= tokens.length || tokens[pos] !== "(")
+      throw new RuleSyntaxError("expected '(' at token " + pos);
+    pos++;
+    if (pos >= tokens.length) throw new RuleSyntaxError("dangling '('");
+    const op = tokens[pos++];
+    const args = [];
+    while (pos < tokens.length && tokens[pos] !== ")") {
+      if (tokens[pos] === "(") args.push(one(depth + 1));
+      else args.push(tokens[pos++]);
+    }
+    if (pos >= tokens.length) throw new RuleSyntaxError("missing ')' after " + op);
+    pos++;
+    if (++nodes > MAX_NODES) throw new RuleSyntaxError("rule has more than " + MAX_NODES + " nodes");
+    return node(op, args);
+  }
+  const out = one(1);
+  if (pos !== tokens.length) throw new RuleSyntaxError("trailing tokens after rule");
+  return out;
+}
+
+// ---------- behaviors ----------
+function behavior(rule) {
+  let bits = 0n;
+  for (let i = 0; i < SIZE; i++) if (evaluate(rule, STRINGS[i])) bits |= 1n << BigInt(i);
+  return bits;
+}
+function counterexample(a, b) {
+  const d = a ^ b;
+  return d === 0n ? null : STRINGS[lowestBitIndex(d)];
+}
+
+// ---------- generation (mirrors axiom/gen.py grammar + filters) ----------
+const MIN_ACCEPT_FRAC = 0.01, MAX_ACCEPT_FRAC = 0.99;
+const _atomMaskCache = new Map();
+function atomMask(rule) {
+  const key = rule.join(" ");
+  if (!_atomMaskCache.has(key)) _atomMaskCache.set(key, behavior(rule));
+  return _atomMaskCache.get(key);
+}
+function fastBehavior(rule) {
+  const op = rule[0];
+  if (op in ATOM_ARITIES) return atomMask(rule);
+  if (op === "not") return FULL ^ fastBehavior(rule[1]);
+  let acc = fastBehavior(rule[1]);
+  for (let i = 2; i < rule.length; i++)
+    acc = op === "and" ? acc & fastBehavior(rule[i]) : acc | fastBehavior(rule[i]);
+  return acc;
+}
+
+function predicates(rng) {
+  const kind = rng.choice(["len", "len-min", "len-max", "starts", "ends",
+                           "has", "count", "count-min"]);
+  if (kind === "len") return ["len", rng.randint(0, 8)];
+  if (kind === "len-min") return ["len-min", rng.randint(1, 7)];
+  if (kind === "len-max") return ["len-max", rng.randint(2, 8)];
+  if (kind === "starts") return ["starts", rng.choice(LETTERS)];
+  if (kind === "ends") return ["ends", rng.choice(LETTERS)];
+  if (kind === "has") {
+    const n = rng.choice([1, 2]);
+    let sub = "";
+    for (let i = 0; i < n; i++) sub += rng.choice(LETTERS);
+    return ["has", sub];
+  }
+  if (kind === "count") return ["count", rng.choice(LETTERS), rng.randint(0, 4)];
+  return ["count-min", rng.choice(LETTERS), rng.randint(1, 4)];
+}
+
+function drawRule(rng, tier) {
+  if (tier === 1) return predicates(rng);
+  if (tier === 2) {
+    const op = rng.choice(["and", "or"]);
+    return [op, predicates(rng), predicates(rng)];
+  }
+  const op = rng.choice(["and", "or"]);
+  const parts = [];
+  const n = rng.choice([2, 3]);
+  for (let i = 0; i < n; i++) {
+    if (rng.random() < 0.5) {
+      const subOp = rng.choice(["and", "or"]);
+      const m = rng.choice([2, 3]);
+      const sub = [subOp];
+      for (let j = 0; j < m; j++) sub.push(predicates(rng));
+      parts.push(sub);
+    } else if (rng.random() < 0.3) {
+      parts.push(["not", predicates(rng)]);
+    } else {
+      parts.push(predicates(rng));
+    }
+  }
+  return [op, ...parts];
+}
+
+function atomicRules() {
+  const out = [];
+  for (let n = 0; n <= 8; n++) out.push(["len", n]);
+  for (let n = 1; n <= 7; n++) out.push(["len-min", n]);
+  for (let n = 2; n <= 8; n++) out.push(["len-max", n]);
+  for (const c of LETTERS) { out.push(["starts", c]); out.push(["ends", c]); }
+  for (const n of [1, 2])
+    for (let i = 0; i < 3 ** n; i++) {
+      let sub = "";
+      for (let k = 0; k < n; k++) sub += LETTERS[Math.floor(i / 3 ** k) % 3];
+      out.push(["has", sub]);
+    }
+  for (const c of LETTERS) {
+    for (let n = 0; n <= 4; n++) out.push(["count", c, n]);
+    for (let n = 1; n <= 4; n++) out.push(["count-min", c, n]);
+  }
+  return out;
+}
+
+const SHORT_MASK = (() => {
+  let m = 0n;
+  for (let i = 0; i < SIZE; i++) if (STRINGS[i].length <= 3) m |= 1n << BigInt(i);
+  return m;
+})();
+
+const SEPARATION = { 1: 0, 2: 12, 3: 6 };
+const _poolCache = {}, _lowerCache = {};
+
+function tier12Pool(tier) {
+  const key = "t" + tier;
+  if (_poolCache[key]) return _poolCache[key];
+  const abits = atomicRules().map(r => atomMask(r));
+  const seen = new Set(abits);
+  if (tier >= 2)
+    for (const a of abits) for (const b of abits) {
+      seen.add(a & b); seen.add(a | b);
+    }
+  _poolCache[key] = [...seen];
+  return _poolCache[key];
+}
+function solverPool(tier) {
+  const key = "p" + tier;
+  if (_poolCache[key]) return _poolCache[key];
+  let pool;
+  if (tier <= 2) pool = tier12Pool(tier);
+  else {
+    const seen = new Set(tier12Pool(2));
+    const rng = makeRng("axiom:tier3pool:0");
+    const lo = Math.floor(SIZE * MIN_ACCEPT_FRAC), hi = Math.floor(SIZE * MAX_ACCEPT_FRAC);
+    let added = 0;
+    while (added < 3000) {          // same draw count as Python's sample
+      const bits = fastBehavior(drawRule(rng, 3));
+      const a = popcount(bits);
+      if (lo <= a && a <= hi && !seen.has(bits)) { seen.add(bits); added++; }
+    }
+    pool = [...seen];
+  }
+  _poolCache[key] = pool;
+  return pool;
+}
+function lowerPool(tier) { return new Set(tier12Pool(tier === 2 ? 1 : 2)); }
+
+function collapses(bits, tier) {
+  if (tier <= 1) return false;
+  if (!_lowerCache[tier]) _lowerCache[tier] = lowerPool(tier);
+  const lower = _lowerCache[tier];
+  return lower.has(bits) || lower.has(bits ^ FULL);
+}
+const POP32 = new Uint8Array(65536);
+for (let i = 1; i < 65536; i++) POP32[i] = POP32[i >> 1] + (i & 1);
+function popWords(w) {
+  let c = 0;
+  for (let i = 0; i < w.length; i++)
+    c += POP32[w[i] & 0xffff] + POP32[w[i] >>> 16];
+  return c;
+}
+function toWords(bits) {
+  const w = new Uint32Array(Math.ceil(SIZE / 32));
+  for (let i = 0; i < w.length; i++) { w[i] = Number(bits & 0xffffffffn); bits >>= 32n; }
+  return w;
+}
+const _poolWordsCache = {};
+function poolWords(tier) {
+  if (!_poolWordsCache[tier])
+    _poolWordsCache[tier] = solverPool(tier).map(toWords);
+  return _poolWordsCache[tier];
+}
+function separated(bits, tier) {
+  const need = SEPARATION[tier] || 0;
+  if (!need) return true;
+  const w = toWords(bits);
+  const n = w.length;
+  for (const other of poolWords(tier)) {
+    let d = 0;
+    for (let i = 0; i < n && d < need; i++)
+      d += POP32[(w[i] ^ other[i]) & 0xffff] + POP32[((w[i] ^ other[i]) >>> 16)];
+    if (d === 0) continue;          // pool membership itself is fine
+    if (d < need) return false;     // a near-identical neighbor is not
+  }
+  return true;
+}
+function acceptable(bits, tier) {
+  const a = popcount(bits);
+  const lo = Math.floor(SIZE * MIN_ACCEPT_FRAC), hi = Math.floor(SIZE * MAX_ACCEPT_FRAC);
+  if (!(lo <= a && a <= hi)) return false;
+  const sh = bits & SHORT_MASK;
+  if (sh === 0n || sh === SHORT_MASK) return false;
+  return separated(bits, tier) && !collapses(bits, tier);
+}
+
+function generate(seed, tier) {
+  const rng = makeRng("axiom:" + seed + ":" + tier);
+  while (true) {
+    const rule = drawRule(rng, tier);
+    const bits = fastBehavior(rule);
+    if (acceptable(bits, tier)) return { rule, bits };
+  }
+}
+
+// ---------- game ----------
+const PROBE_COST = 1, WRONG_COST = 2;
+class Game {
+  constructor(seed, tier = 2) {
+    this.seed = seed; this.tier = tier;
+    const g = generate(seed, tier);
+    this.rule = g.rule; this._bits = g.bits;
+    this.probes = 0; this.wrong = 0; this.solved = false;
+  }
+  get score() { return PROBE_COST * this.probes + WRONG_COST * this.wrong; }
+  probe(s) {
+    if (this.solved) throw new Error("game already solved");
+    if (!validString(s))
+      throw new Error("probe must be a string over {a,b,c}, length at most 8");
+    this.probes++;
+    return evaluate(this.rule, s);
+  }
+  submit(text) {
+    if (this.solved) throw new Error("game already solved");
+    const sub = parse(text);   // RuleSyntaxError surfaces to the player
+    const subBits = behavior(sub);
+    if (subBits === this._bits) {
+      this.solved = true;
+      return { correct: true, score: this.score, probes: this.probes, wrong: this.wrong };
+    }
+    this.wrong++;
+    const witness = counterexample(this._bits, subBits);
+    const hiddenAccepts = evaluate(this.rule, witness);
+    return { correct: false, counterexample: witness,
+             hidden: hiddenAccepts ? "accepts" : "rejects",
+             you: hiddenAccepts ? "reject" : "accept",
+             probes: this.probes, wrong: this.wrong };
+  }
+}
+
+function poolReady(tier) { return !!(_poolCache["p" + tier] && _poolWordsCache[tier]); }
+
+/* Build the tier pool and its word index in idle slices, so the first
+   deal of a higher tier does not freeze the page. Chunks yield via
+   setTimeout; onDone fires once when everything is warm. */
+function warm(tier, onDone) {
+  const tick = typeof requestIdleCallback === "function"
+    ? requestIdleCallback : (f => setTimeout(f, 50));
+  if (tier > 1 && !_poolCache["t2"]) { tier12Pool(2); }
+  if (tier <= 2) {
+    solverPool(tier);
+    poolWords(tier);
+    if (onDone) onDone();
+    return;
+  }
+  // tier 3: chunked sampling, then chunked word conversion
+  if (!_poolCache["p3"] && !_poolCache["p3_pending"]) {
+    const seen = new Set(tier12Pool(2));
+    const rng = makeRng("axiom:tier3pool:0");
+    const lo = Math.floor(SIZE * MIN_ACCEPT_FRAC), hi = Math.floor(SIZE * MAX_ACCEPT_FRAC);
+    let added = 0;
+    _poolCache["p3_pending"] = true;
+    (function slice() {
+      const stop = added + 250;
+      while (added < 3000 && added < stop) {
+        const bits = fastBehavior(drawRule(rng, 3));
+        const a = popcount(bits);
+        if (lo <= a && a <= hi && !seen.has(bits)) { seen.add(bits); added++; }
+      }
+      if (added < 3000) tick(slice);
+      else {
+        _poolCache["p3"] = [...seen];
+        delete _poolCache["p3_pending"];
+        tick(words);
+      }
+    })();
+  } else if (_poolCache["p3"]) {
+    tick(words);
+  } else {
+    const wait = () => _poolCache["p3"] ? tick(words) : tick(wait);
+    tick(wait);
+  }
+  function words() {
+    const pool = _poolCache["p3"];
+    // Build into a local array and publish only when complete: a
+    // partially filled cache would let separated() run against a
+    // truncated pool and change which rule a seed deals.
+    const out = [];
+    let i = 0;
+    (function slice() {
+      const stop = Math.min(i + 800, pool.length);
+      for (; i < stop; i++) out.push(toWords(pool[i]));
+      if (i < pool.length) tick(slice);
+      else {
+        _poolWordsCache[3] = out;
+        if (onDone) onDone();
+      }
+    })();
+  }
+}
+
+const api = { LETTERS, MAX_LEN, STRINGS, SIZE, FULL, popcount, validString,
+              poolReady, warm,
+              evaluate, toSexp, parse, RuleSyntaxError, behavior,
+              counterexample, generate, makeRng, Game, PROBE_COST, WRONG_COST,
+              tier12Pool, solverPool, collapses, separated, acceptable,
+              fastBehavior, drawRule, predicates, atomicRules, SHORT_MASK,
+              MIN_ACCEPT_FRAC, MAX_ACCEPT_FRAC, SEPARATION,
+              _caches: { pool: _poolCache, words: _poolWordsCache } };
+if (typeof module !== "undefined" && module.exports) module.exports = api;
+root.axiom = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>/* axiom UI: structured rule builder. The player never sees the
+   s-expression language; the builder produces the AST directly. */
+"use strict";
+(function () {
+const ax = window.axiom;
+const $ = id => document.getElementById(id);
+
+let game = null;
+const PREDS = ["len", "len-min", "len-max", "starts", "ends", "has",
+               "count", "count-min"];
+const LABELS = { "len": "length is", "len-min": "length at least",
+  "len-max": "length at most", "starts": "starts with", "ends": "ends with",
+  "has": "contains", "count": "letter count is", "count-min": "letter count at least",
+  "and": "all of", "or": "any of", "not": "not" };
+
+function newNode(type) {
+  if (type === "and" || type === "or") return { type, kids: [newNode("len"), newNode("starts")] };
+  if (type === "not") return { type, kids: [newNode("len")] };
+  if (type === "starts" || type === "ends" || type === "has") return { type, a: "a" };
+  if (type === "count" || type === "count-min") return { type, a: "a", b: 0 };
+  return { type, a: 0 };
+}
+
+function intParam(v, what) {
+  if (!/^\d+$/.test(String(v).trim()))
+    throw new Error(what + " needs a whole number from 0 to 8");
+  const n = parseInt(v, 10);
+  if (!(0 <= n && n <= 8))
+    throw new Error(what + " needs a whole number from 0 to 8");
+  return n;
+}
+let rootNode = newNode("len-min");
+
+function nodeToAst(n) {
+  const t = n.type;
+  if (t === "and" || t === "or") return [t, ...n.kids.map(nodeToAst)];
+  if (t === "not") return ["not", nodeToAst(n.kids[0])];
+  if (t === "len" || t === "len-min" || t === "len-max")
+    return [t, intParam(n.a, LABELS[t])];
+  if (t === "starts" || t === "ends") return [t, n.a];
+  if (t === "has") {
+    if (!n.a || ![...n.a].every(c => "abc".includes(c)) || n.a.length > 8)
+      throw new Error("contains needs 1 to 8 letters from a, b, c");
+    return ["has", n.a];
+  }
+  return [t, n.a, intParam(n.b ?? 0, LABELS[t])];
+}
+
+function renderNode(n, path) {
+  const div = document.createElement("div");
+  div.className = "node";
+  const head = document.createElement("div");
+  head.className = "head";
+  const sel = document.createElement("select");
+  sel.className = "mini";
+  for (const t of [...PREDS, "and", "or", "not"]) {
+    const o = document.createElement("option");
+    o.value = t; o.textContent = LABELS[t];
+    if (t === n.type) o.selected = true;
+    sel.appendChild(o);
+  }
+  sel.onchange = () => { setAt(path, newNode(sel.value)); renderBuilder(); };
+  head.appendChild(sel);
+
+  const numInput = (val, lo, hi, set) => {
+    const i = document.createElement("input");
+    i.className = "mini"; i.type = "number"; i.min = lo; i.max = hi; i.value = val;
+    i.style.width = "60px";
+    i.onchange = () => { set(i.value); };
+    return i;
+  };
+  const letterSel = (val, set) => {
+    const s2 = document.createElement("select");
+    s2.className = "mini";
+    for (const c of ["a", "b", "c"]) {
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c; if (c === val) o.selected = true;
+      s2.appendChild(o);
+    }
+    s2.onchange = () => set(s2.value);
+    return s2;
+  };
+
+  if (["len", "len-min", "len-max"].includes(n.type))
+    head.appendChild(numInput(n.a, 0, 8, v => { n.a = v; }));
+  else if (n.type === "starts" || n.type === "ends")
+    head.appendChild(letterSel(n.a, v => { n.a = v; }));
+  else if (n.type === "has") {
+    const i = document.createElement("input");
+    i.className = "mini"; i.value = n.a; i.maxLength = 8; i.size = 8;
+    i.onchange = () => { n.a = i.value.toLowerCase(); i.value = n.a; };
+    head.appendChild(i);
+  } else if (n.type === "count" || n.type === "count-min") {
+    head.appendChild(letterSel(n.a, v => { n.a = v; }));
+    head.appendChild(numInput(n.b ?? 0, 0, 8, v => { n.b = v; }));
+  }
+  if (path.length && (n.type === "and" || n.type === "or" || PREDS.includes(n.type) || n.type === "not")) {
+    const rm = document.createElement("button");
+    rm.className = "mini"; rm.textContent = "✕";
+    rm.onclick = () => { removeAt(path); renderBuilder(); };
+    head.appendChild(rm);
+  }
+  div.appendChild(head);
+
+  if (n.type === "and" || n.type === "or") {
+    n.kids.forEach((k, i) => div.appendChild(renderNode(k, [...path, i])));
+    const add = document.createElement("button");
+    add.className = "mini"; add.textContent = "+ add";
+    add.onclick = () => { n.kids.push(newNode("len")); renderBuilder(); };
+    div.appendChild(add);
+  } else if (n.type === "not") {
+    div.appendChild(renderNode(n.kids[0], [...path, 0]));
+  }
+  return div;
+}
+
+function getAt(path) {
+  let n = rootNode;
+  for (const i of path) n = n.kids[i];
+  return n;
+}
+function setAt(path, nn) {
+  if (!path.length) { rootNode = nn; return; }
+  const parent = getAt(path.slice(0, -1));
+  parent.kids[path[path.length - 1]] = nn;
+}
+function removeAt(path) {
+  const parent = getAt(path.slice(0, -1));
+  parent.kids.splice(path[path.length - 1], 1);
+}
+function renderBuilder() {
+  const b = $("builder");
+  b.innerHTML = "";
+  b.appendChild(renderNode(rootNode, []));
+}
+
+function showFeedback(kind, html) {
+  const f = $("feedback");
+  f.className = "show " + kind;
+  f.innerHTML = html;
+}
+function updateScore() {
+  $("nprobes").textContent = game ? game.probes : 0;
+  $("nwrong").textContent = game ? game.wrong : 0;
+  $("nscore").textContent = game ? game.score : 0;
+}
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function newGame() {
+  const seed = $("seed").value || "7";
+  const tier = parseInt($("tier").value, 10);
+  $("newgame").disabled = true;
+  $("newgame").textContent = "dealing…";
+  setTimeout(() => {           // let the button paint before pool building
+    game = new ax.Game(seed, tier);
+    $("probes").innerHTML = "";
+    showFeedback("info", "new hidden rule dealt. tier " + tier + ", seed " + esc(seed) +
+                 ". the same seed always redeals this rule.");
+    updateScore();
+    $("newgame").disabled = false;
+    $("newgame").textContent = "new game";
+  }, 30);
+}
+
+function doProbe() {
+  if (!game) return;
+  const s = $("probe").value.toLowerCase();
+  if (!ax.validString(s)) {
+    showFeedback("bad", "probes use only a, b, c, length at most 8.");
+    return;
+  }
+  let ans;
+  try { ans = game.probe(s); }
+  catch (e) { showFeedback("info", esc(e.message)); return; }
+  const li = document.createElement("li");
+  li.innerHTML = "<span>'" + esc(s) + "'</span><span class='" +
+                 (ans ? "yes" : "no") + "'>" + (ans ? "accept" : "reject") + "</span>";
+  $("probes").prepend(li);
+  $("probe").value = "";
+  $("probe").focus();
+  updateScore();
+}
+
+function doSubmit() {
+  if (!game) return;
+  let sexp;
+  try { sexp = ax.toSexp(nodeToAst(rootNode)); }
+  catch (e) { showFeedback("bad", esc(e.message)); return; }
+  let r;
+  try { r = game.submit(sexp); }
+  catch (e) {
+    showFeedback("bad", esc(e instanceof ax.RuleSyntaxError ? e.message : String(e.message || e)));
+    updateScore();
+    return;
+  }
+  if (r.correct) {
+    showFeedback("ok", "solved. score <b>" + r.score + "</b> (" + r.probes +
+                 " probes, " + r.wrong + " wrong). same seed, same rule: try a new seed or tier.");
+  } else {
+    showFeedback("bad", "not quite. counterexample: <b>'" + esc(r.counterexample) +
+                 "'</b>. the hidden rule " + r.hidden + " it, yours " + r.you + "s it.");
+  }
+  updateScore();
+}
+
+$("newgame").onclick = newGame;
+$("probebtn").onclick = doProbe;
+$("probe").addEventListener("keydown", e => { if (e.key === "Enter") doProbe(); });
+$("submitbtn").onclick = doSubmit;
+$("clearbtn").onclick = () => { rootNode = newNode("len-min"); renderBuilder(); };
+renderBuilder();
+newGame();
+// warm the tier-3 pool in idle time so its first deal is instant
+if (window.axiom.warm) window.axiom.warm(3);
+})();
+</script>
+</body>
+</html>
