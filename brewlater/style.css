@@ -852,7 +852,7 @@ h1 span {
 }
 
 .attempt-log .drop-entry::after {
-  content: "1 DROP";
+  content: "1 DAMLA";
   align-self: center;
   width: max-content;
   margin-left: 34px;

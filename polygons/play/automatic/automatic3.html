@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
 <head>
+	<meta charset="utf-8">
 	<title>Automatic Simulation - Start Biased</title>
 	<link href="automatic.css" rel="stylesheet" type="text/css">
 	<link href="doubleslider.css" rel="stylesheet" type="text/css">
@@ -15,7 +16,7 @@
 				<div id="stats_text"></div>
 			</div>
 
-			i'll move if <span class="highlight">less than <span id="bias_text">33%</span></span> of my neighbors are like me
+			komşularımın <span class="highlight"><span id="bias_text">%33</span>'ünden azı</span> bana benziyorsa taşınırım
 			<br>
 			<div id="slider"></div>
 			<br>
@@ -50,7 +51,7 @@ var whatever = new DoubleSlider(document.getElementById("slider"),{
 		// Write stats
 		START_SIM = false;
 		window.writeStats();
-		bias_text.innerHTML = Math.round(window.BIAS*100)+"%";
+		bias_text.innerHTML = "%"+Math.round(window.BIAS*100);
 
 	}
 });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <title>axiom</title>
@@ -56,42 +56,42 @@
 <main>
   <div class="bar">
     <h1>axiom</h1>
-    <label>seed <input id="seed" value="7" size="6"></label>
-    <label>tier <select id="tier">
-      <option value="1">1 · one predicate</option>
-      <option value="2" selected>2 · two combined</option>
-      <option value="3">3 · nested</option>
+    <label>tohum <input id="seed" value="7" size="6"></label>
+    <label>seviye <select id="tier">
+      <option value="1" selected>1 · tek kural</option>
+      <option value="2">2 · iki kural birlikte</option>
+      <option value="3">3 · iç içe</option>
     </select></label>
-    <button id="newgame" class="primary">new game</button>
-    <span class="score">probes <b id="nprobes">0</b> · wrong <b id="nwrong">0</b> · score <b id="nscore">0</b></span>
+    <button id="newgame" class="primary">yeni oyun</button>
+    <span class="score">deneme <b id="nprobes">0</b> · yanlış <b id="nwrong">0</b> · puan <b id="nscore">0</b></span>
   </div>
 
   <div class="cols">
     <section class="panel">
-      <h2>probe the hidden rule</h2>
+      <h2>gizli kuralı dene</h2>
       <div class="row">
-        <input id="probe" placeholder="a string over a, b, c (max length 8)" maxlength="8" spellcheck="false">
-        <button id="probebtn">probe</button>
+        <input id="probe" placeholder="a, b, c harfleriyle bir kelime (en fazla 8 harf)" maxlength="8" spellcheck="false">
+        <button id="probebtn">dene</button>
       </div>
       <ul id="probes" class="log"></ul>
     </section>
 
     <section class="panel">
-      <h2>your rule</h2>
+      <h2>senin kuralın</h2>
       <div id="builder" class="builder"></div>
       <div class="row" style="margin-top:10px">
-        <button id="submitbtn" class="primary">submit rule</button>
-        <button id="clearbtn">start over</button>
+        <button id="submitbtn" class="primary">kuralı gönder</button>
+        <button id="clearbtn">baştan başla</button>
       </div>
       <div id="feedback"></div>
     </section>
   </div>
 
   <ol class="howto">
-    <li>The hidden rule sorts every string over a, b, c (length at most 8) into accept or reject.</li>
-    <li>Probe strings to see how the rule answers. The empty string counts too.</li>
-    <li>Build your guess in the rule panel, no syntax to learn. It must match the hidden rule on all 9841 strings, exactly.</li>
-    <li>Scoring: 1 point per probe, 2 per wrong guess. A wrong guess always names a counterexample for free. Lower is better.</li>
+    <li>Gizli kural, a, b ve c harfleriyle yazılabilen her kelimeyi (en fazla 8 harf) "kabul" ya da "ret" olarak ayırır.</li>
+    <li>Kuralın nasıl cevap verdiğini görmek için kelimeler dene. Boş kelime de sayılır.</li>
+    <li>Tahminini kural panelinde menülerden seçerek kur. Tahminin, gizli kuralla 9841 kelimenin hepsinde birebir aynı sonucu vermeli.</li>
+    <li>Puanlama: her deneme 1 puan, her yanlış tahmin 2 puan. Yanlış tahminde oyun sana bedava bir karşı örnek gösterir. Düşük puan daha iyidir.</li>
   </ol>
 </main>
 <script>/* axiom engine - browser runtime.
@@ -590,10 +590,10 @@ const $ = id => document.getElementById(id);
 let game = null;
 const PREDS = ["len", "len-min", "len-max", "starts", "ends", "has",
                "count", "count-min"];
-const LABELS = { "len": "length is", "len-min": "length at least",
-  "len-max": "length at most", "starts": "starts with", "ends": "ends with",
-  "has": "contains", "count": "letter count is", "count-min": "letter count at least",
-  "and": "all of", "or": "any of", "not": "not" };
+const LABELS = { "len": "uzunluğu tam", "len-min": "uzunluğu en az",
+  "len-max": "uzunluğu en fazla", "starts": "şununla başlar", "ends": "şununla biter",
+  "has": "şunu içerir", "count": "harf sayısı tam", "count-min": "harf sayısı en az",
+  "and": "hepsi (VE)", "or": "herhangi biri (VEYA)", "not": "değil" };
 
 function newNode(type) {
   if (type === "and" || type === "or") return { type, kids: [newNode("len"), newNode("starts")] };
@@ -605,10 +605,10 @@ function newNode(type) {
 
 function intParam(v, what) {
   if (!/^\d+$/.test(String(v).trim()))
-    throw new Error(what + " needs a whole number from 0 to 8");
+    throw new Error(what + ": 0 ile 8 arasında bir tam sayı gerekli");
   const n = parseInt(v, 10);
   if (!(0 <= n && n <= 8))
-    throw new Error(what + " needs a whole number from 0 to 8");
+    throw new Error(what + ": 0 ile 8 arasında bir tam sayı gerekli");
   return n;
 }
 let rootNode = newNode("len-min");
@@ -622,7 +622,7 @@ function nodeToAst(n) {
   if (t === "starts" || t === "ends") return [t, n.a];
   if (t === "has") {
     if (!n.a || ![...n.a].every(c => "abc".includes(c)) || n.a.length > 8)
-      throw new Error("contains needs 1 to 8 letters from a, b, c");
+      throw new Error("\"şunu içerir\" için a, b, c harflerinden 1 ile 8 arasında harf gerekli");
     return ["has", n.a];
   }
   return [t, n.a, intParam(n.b ?? 0, LABELS[t])];
@@ -687,7 +687,7 @@ function renderNode(n, path) {
   if (n.type === "and" || n.type === "or") {
     n.kids.forEach((k, i) => div.appendChild(renderNode(k, [...path, i])));
     const add = document.createElement("button");
-    add.className = "mini"; add.textContent = "+ add";
+    add.className = "mini"; add.textContent = "+ ekle";
     add.onclick = () => { n.kids.push(newNode("len")); renderBuilder(); };
     div.appendChild(add);
   } else if (n.type === "not") {
@@ -736,15 +736,15 @@ function newGame() {
   const seed = $("seed").value || "7";
   const tier = parseInt($("tier").value, 10);
   $("newgame").disabled = true;
-  $("newgame").textContent = "dealing…";
+  $("newgame").textContent = "hazırlanıyor…";
   setTimeout(() => {           // let the button paint before pool building
     game = new ax.Game(seed, tier);
     $("probes").innerHTML = "";
-    showFeedback("info", "new hidden rule dealt. tier " + tier + ", seed " + esc(seed) +
-                 ". the same seed always redeals this rule.");
+    showFeedback("info", "yeni gizli kural hazır. seviye " + tier + ", tohum " + esc(seed) +
+                 ". aynı tohum her zaman aynı kuralı verir.");
     updateScore();
     $("newgame").disabled = false;
-    $("newgame").textContent = "new game";
+    $("newgame").textContent = "yeni oyun";
   }, 30);
 }
 
@@ -752,15 +752,15 @@ function doProbe() {
   if (!game) return;
   const s = $("probe").value.toLowerCase();
   if (!ax.validString(s)) {
-    showFeedback("bad", "probes use only a, b, c, length at most 8.");
+    showFeedback("bad", "denemelerde sadece a, b, c harfleri kullanılır, en fazla 8 harf.");
     return;
   }
   let ans;
   try { ans = game.probe(s); }
   catch (e) { showFeedback("info", esc(e.message)); return; }
   const li = document.createElement("li");
-  li.innerHTML = "<span>'" + esc(s) + "'</span><span class='" +
-                 (ans ? "yes" : "no") + "'>" + (ans ? "accept" : "reject") + "</span>";
+  li.innerHTML = "<span>" + (s === "" ? "(boş kelime)" : "'" + esc(s) + "'") + "</span><span class='" +
+                 (ans ? "yes" : "no") + "'>" + (ans ? "kabul" : "ret") + "</span>";
   $("probes").prepend(li);
   $("probe").value = "";
   $("probe").focus();
@@ -780,11 +780,12 @@ function doSubmit() {
     return;
   }
   if (r.correct) {
-    showFeedback("ok", "solved. score <b>" + r.score + "</b> (" + r.probes +
-                 " probes, " + r.wrong + " wrong). same seed, same rule: try a new seed or tier.");
+    showFeedback("ok", "çözdün! puan <b>" + r.score + "</b> (" + r.probes +
+                 " deneme, " + r.wrong + " yanlış). aynı tohum aynı kuralı verir: yeni bir tohum ya da seviye dene.");
   } else {
-    showFeedback("bad", "not quite. counterexample: <b>'" + esc(r.counterexample) +
-                 "'</b>. the hidden rule " + r.hidden + " it, yours " + r.you + "s it.");
+    showFeedback("bad", "tam değil. karşı örnek: <b>" + (r.counterexample === "" ? "(boş kelime)" : "'" + esc(r.counterexample) + "'") +
+                 "</b>. gizli kural bu kelimeyi " + (r.hidden === "accepts" ? "kabul ediyor" : "reddediyor") +
+                 ", seninki " + (r.you === "accept" ? "kabul ediyor" : "reddediyor") + ".");
   }
   updateScore();
 }

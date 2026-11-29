@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="UTF-8">
     <meta
@@ -10,24 +10,24 @@
     <meta name="referrer" content="no-referrer">
     <meta
       name="description"
-      content="BrewLater is a stubborn virtual coffee machine that always has one more excuse."
+      content="BrewLater, her seferinde bir bahanesi daha olan inatçı bir sanal kahve makinesi."
     >
     <meta name="theme-color" content="#15152a">
-    <title>BrewLater — Coffee, eventually.</title>
+    <title>BrewLater — Kahve, eninde sonunda.</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#controls">Skip to coffee controls</a>
+    <a class="skip-link" href="#controls">Kahve düğmelerine geç</a>
 
     <header class="site-header">
       <div>
-        <p class="eyebrow">Countertop automation · Unit BL–10</p>
+        <p class="eyebrow">Tezgâh otomasyonu · Ünite BL–10</p>
         <h1>Brew<span>Later</span></h1>
       </div>
       <p class="intro">
-        A fully automated coffee machine.<br>
-        The automation is mostly avoidance.
+        Tam otomatik bir kahve makinesi.<br>
+        Otomatik olarak yaptığı tek şey işten kaçmak.
       </p>
     </header>
 
@@ -35,10 +35,10 @@
       <section class="machine-stage" aria-labelledby="machine-heading">
         <div class="stage-heading">
           <div>
-            <p class="section-label">The appliance</p>
-            <h2 id="machine-heading">Management says it works</h2>
+            <p class="section-label">Cihaz</p>
+            <h2 id="machine-heading">Yönetime göre çalışıyor</h2>
           </div>
-          <p class="mood-badge" id="machineMood">Mood: unavailable</p>
+          <p class="mood-badge" id="machineMood">Ruh hali: ulaşılamıyor</p>
         </div>
 
         <div class="machine-wrap" id="machineWrap">
@@ -48,10 +48,10 @@
             role="img"
             aria-labelledby="machineTitle machineDescription"
           >
-            <title id="machineTitle">A cartoon yellow coffee machine with an empty cup</title>
+            <title id="machineTitle">Boş bir fincanı olan sarı, çizgi film tarzı bir kahve makinesi</title>
             <desc id="machineDescription">
-              The machine has a water tank, blinking lights, a motivation gauge, a coffee spout,
-              and a cup that fills only after ten attempts.
+              Makinenin su haznesi, yanıp sönen ışıkları, bir motivasyon göstergesi, bir kahve musluğu
+              ve ancak on denemeden sonra dolan bir fincanı var.
             </desc>
 
             <defs>
@@ -89,7 +89,7 @@
                 <rect class="tank-water" x="70" y="230" width="80" height="174" rx="0"></rect>
                 <rect class="tank-bubbles" x="70" y="230" width="80" height="174"></rect>
                 <path class="tank-line" d="M81 254c14-9 26 9 40 0s20 6 29 1"></path>
-                <text class="svg-label" x="110" y="212" text-anchor="middle">WATER</text>
+                <text class="svg-label" x="110" y="212" text-anchor="middle">SU</text>
               </g>
 
               <g class="face-screen">
@@ -112,8 +112,8 @@
                 <path class="gauge-track" d="M197 328a48 48 0 0 1 96 0"></path>
                 <path class="gauge-needle" d="M245 327l-31-31"></path>
                 <circle class="gauge-pin" cx="245" cy="327" r="7"></circle>
-                <text class="gauge-title" x="245" y="288" text-anchor="middle">MOTIVATION</text>
-                <text class="gauge-min" x="190" y="351">NO</text>
+                <text class="gauge-title" x="245" y="288" text-anchor="middle">MOTİVASYON</text>
+                <text class="gauge-min" x="190" y="351">YOK</text>
                 <text class="gauge-max" x="287" y="351">EH</text>
               </g>
 
@@ -162,11 +162,11 @@
               ></path>
               <path class="cup-rim" d="M260 442h122"></path>
               <circle class="coffee-speck" cx="321" cy="551" r="5"></circle>
-              <text class="cup-copy" x="321" y="507" text-anchor="middle">LATER</text>
+              <text class="cup-copy" x="321" y="507" text-anchor="middle">SONRA</text>
             </g>
           </svg>
 
-          <p class="machine-caption">Premium procrastination, now with a water tank.</p>
+          <p class="machine-caption">Birinci sınıf erteleme, artık su hazneli.</p>
         </div>
       </section>
 
@@ -174,69 +174,69 @@
         <div class="panel-rivets" aria-hidden="true"><span></span><span></span></div>
         <div class="panel-title-row">
           <div>
-            <p class="section-label">Control panel</p>
-            <h2 id="controls-heading">Coffee request desk</h2>
+            <p class="section-label">Kontrol paneli</p>
+            <h2 id="controls-heading">Kahve talep masası</h2>
           </div>
           <span class="model-stamp">BL–10</span>
         </div>
 
         <div class="progress-screen">
           <div class="screen-meta">
-            <span id="screenKicker">READY / RELUCTANT</span>
-            <span>ATTEMPT <strong id="attemptCount">0 / 10</strong></span>
+            <span id="screenKicker">HAZIR / İSTEKSİZ</span>
+            <span>DENEME <strong id="attemptCount">0 / 10</strong></span>
           </div>
-          <p class="status-message" id="statusMessage">Machine present. Work ethic missing.</p>
+          <p class="status-message" id="statusMessage">Makine mevcut. Çalışma ahlakı kayıp.</p>
           <div
             class="progress-track"
             id="progressTrack"
             role="progressbar"
-            aria-label="Brewing progress"
+            aria-label="Demleme ilerlemesi"
             aria-valuemin="0"
             aria-valuemax="100"
             aria-valuenow="0"
-            aria-valuetext="Waiting to start"
+            aria-valuetext="Başlamayı bekliyor"
             data-progress="0"
           >
             <span class="progress-fill" id="progressFill"></span>
           </div>
           <div class="diagnostics" aria-hidden="true">
-            <span><i class="diagnostic-dot diagnostic-dot--ready"></i>WATER</span>
-            <span><i class="diagnostic-dot diagnostic-dot--ready"></i>CUP</span>
-            <span><i class="diagnostic-dot"></i>EFFORT</span>
+            <span><i class="diagnostic-dot diagnostic-dot--ready"></i>SU</span>
+            <span><i class="diagnostic-dot diagnostic-dot--ready"></i>FİNCAN</span>
+            <span><i class="diagnostic-dot"></i>EMEK</span>
           </div>
         </div>
 
         <button class="brew-button" id="brewButton" type="button" aria-describedby="brewHint">
           <span class="brew-button-light" aria-hidden="true"></span>
-          <span>Make Coffee</span>
+          <span>Kahve Yap</span>
           <span class="button-arrow" aria-hidden="true">→</span>
         </button>
-        <p class="brew-hint" id="brewHint">Ten requests should be sufficiently persuasive.</p>
+        <p class="brew-hint" id="brewHint">On rica yeterince ikna edici olmalı.</p>
 
-        <div class="secondary-controls" aria-label="Machine settings">
+        <div class="secondary-controls" aria-label="Makine ayarları">
           <button
             class="utility-button"
             id="soundButton"
             type="button"
             aria-pressed="true"
-            aria-label="Turn generated sounds off"
+            aria-label="Sesleri kapat"
           >
             <span aria-hidden="true" id="soundIcon">♪</span>
-            <span id="soundLabel">Sound on</span>
+            <span id="soundLabel">Ses açık</span>
           </button>
           <button class="utility-button" id="resetButton" type="button">
             <span aria-hidden="true">↺</span>
-            <span>Reset machine</span>
+            <span>Makineyi sıfırla</span>
           </button>
         </div>
 
         <section class="attempt-log" aria-labelledby="log-heading">
           <div class="log-heading-row">
-            <h3 id="log-heading">Excuse archive</h3>
-            <span id="attemptsRemaining">10 remaining</span>
+            <h3 id="log-heading">Bahane arşivi</h3>
+            <span id="attemptsRemaining">10 rica kaldı</span>
           </div>
           <ol id="attemptLog">
-            <li class="empty-log" id="emptyLog">No excuses filed yet.</li>
+            <li class="empty-log" id="emptyLog">Henüz bahane kaydedilmedi.</li>
           </ol>
         </section>
       </aside>
@@ -245,8 +245,8 @@
     <p class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
 
     <footer>
-      <p>BrewLater™ — eventually is our fastest setting.</p>
-      <p><a class="collection-link" href="../">← Defter</a> · Game by <a href="https://github.com/SUDARSHANCHAUDHARI/BrewLater">Sudarshan Chaudhari</a> (<a href="LICENSE">MIT License</a>)</p>
+      <p>BrewLater™ — en hızlı ayarımız: eninde sonunda.</p>
+      <p><a class="collection-link" href="../">← Defter</a> · Oyun: <a href="https://github.com/SUDARSHANCHAUDHARI/BrewLater">Sudarshan Chaudhari</a> (<a href="LICENSE">MIT Lisansı</a>) · Türkçe çeviri: Defter</p>
     </footer>
   </body>
 </html>

@@ -1,21 +1,21 @@
 "use strict";
 
 const excuses = [
-  "Still waking up",
-  "Monday detected",
-  "Finding motivation",
-  "Coffee machine needs coffee",
-  "Updating beans",
-  "Cup not emotionally ready",
-  "Brewing meeting in progress",
-  "Please try after breakfast",
+  "Hâlâ uyanıyorum",
+  "Pazartesi algılandı",
+  "Motivasyon aranıyor",
+  "Kahve makinesinin kahveye ihtiyacı var",
+  "Çekirdekler güncelleniyor",
+  "Fincan duygusal olarak hazır değil",
+  "Demleme toplantısı sürüyor",
+  "Lütfen kahvaltıdan sonra deneyin",
 ];
 
 const progressStates = [
-  { percent: 12, message: "Checking cup compatibility…", sound: "tick" },
-  { percent: 31, message: "Preheating excuses…", sound: "tick" },
-  { percent: 58, message: "Negotiating with beans…", sound: "shuffle" },
-  { percent: 87, message: "Almost definitely brewing…", sound: "tick" },
+  { percent: 12, message: "Fincan uyumluluğu kontrol ediliyor…", sound: "tick" },
+  { percent: 31, message: "Bahaneler ısıtılıyor…", sound: "tick" },
+  { percent: 58, message: "Çekirdeklerle pazarlık ediliyor…", sound: "shuffle" },
+  { percent: 87, message: "Neredeyse kesin demleniyor…", sound: "tick" },
 ];
 
 const TOTAL_ATTEMPTS = 10;
@@ -58,7 +58,7 @@ function wait(milliseconds, signal) {
   return new Promise((resolve, reject) => {
     const handleAbort = () => {
       window.clearTimeout(timeoutId);
-      reject(new DOMException("Brewing cancelled", "AbortError"));
+      reject(new DOMException("Demleme iptal edildi", "AbortError"));
     };
 
     const timeoutId = window.setTimeout(() => {
@@ -83,7 +83,7 @@ function setProgress(percent, accessibleLabel) {
 function updateAttemptDisplay() {
   const remaining = Math.max(TOTAL_ATTEMPTS - state.attempts, 0);
   elements.attemptCount.textContent = `${state.attempts} / ${TOTAL_ATTEMPTS}`;
-  elements.attemptsRemaining.textContent = `${remaining} ${remaining === 1 ? "request" : "requests"} remaining`;
+  elements.attemptsRemaining.textContent = `${remaining} rica kaldı`;
 }
 
 function chooseExcuse() {
@@ -209,11 +209,11 @@ function setBrewingUi(isBrewing) {
   elements.progressScreen.classList.toggle("is-working", isBrewing);
 
   if (isBrewing) {
-    elements.brewButtonLabel.textContent = "Machine thinking…";
+    elements.brewButtonLabel.textContent = "Makine düşünüyor…";
   } else if (state.attempts >= TOTAL_ATTEMPTS) {
-    elements.brewButtonLabel.textContent = "Coffee made";
+    elements.brewButtonLabel.textContent = "Kahve hazır";
   } else {
-    elements.brewButtonLabel.textContent = "Make Coffee";
+    elements.brewButtonLabel.textContent = "Kahve Yap";
   }
 }
 
@@ -229,8 +229,8 @@ async function brewCoffee() {
   updateAttemptDisplay();
   setBrewingUi(true);
   elements.progressScreen.classList.remove("is-denied", "is-success");
-  elements.screenKicker.textContent = "BREW CYCLE / ALLEGEDLY";
-  elements.machineMood.textContent = "Mood: pretending";
+  elements.screenKicker.textContent = "DEMLEME DÖNGÜSÜ / GÜYA";
+  elements.machineMood.textContent = "Ruh hali: rol yapıyor";
   playGeneratedSound("start");
 
   try {
@@ -247,38 +247,38 @@ async function brewCoffee() {
       elements.machineWrap.classList.remove("has-drop");
       elements.machineWrap.classList.add("is-success");
       elements.progressScreen.classList.add("is-success");
-      elements.screenKicker.textContent = "COMPLIANCE ACHIEVED";
-      elements.statusMessage.textContent = "Fine. Here is your coffee.";
-      elements.machineMood.textContent = "Mood: deeply inconvenienced";
-      setProgress(100, "Coffee finally ready");
-      addLogEntry(currentAttempt, "Fine. Here is your coffee.", "success-entry");
+      elements.screenKicker.textContent = "İTAAT SAĞLANDI";
+      elements.statusMessage.textContent = "Peki. Al kahveni.";
+      elements.machineMood.textContent = "Ruh hali: derinden rahatsız edilmiş";
+      setProgress(100, "Kahve sonunda hazır");
+      addLogEntry(currentAttempt, "Peki. Al kahveni.", "success-entry");
       playGeneratedSound("success");
-      announce("Attempt ten succeeded. Fine. Here is your coffee. The cup is full.");
+      announce("Onuncu deneme başarılı. Peki. Al kahveni. Fincan dolu.");
       return;
     }
 
     const excuse = chooseExcuse();
     elements.progressScreen.classList.add("is-denied");
-    elements.screenKicker.textContent = currentAttempt === DROP_ATTEMPT ? "MINIMUM EFFORT MODE" : "BREW DEFERRED";
+    elements.screenKicker.textContent = currentAttempt === DROP_ATTEMPT ? "MİNİMUM EMEK MODU" : "DEMLEME ERTELENDİ";
     elements.statusMessage.textContent = excuse;
-    elements.machineMood.textContent = currentAttempt === DROP_ATTEMPT ? "Mood: technically helpful" : "Mood: avoiding eye contact";
-    setProgress(92, `Brewing stopped. ${excuse}`);
+    elements.machineMood.textContent = currentAttempt === DROP_ATTEMPT ? "Ruh hali: teknik olarak yardımcı" : "Ruh hali: göz temasından kaçıyor";
+    setProgress(92, `Demleme durdu. ${excuse}`);
 
     if (currentAttempt === DROP_ATTEMPT) {
       elements.machineWrap.classList.add("has-drop");
       addLogEntry(currentAttempt, excuse, "drop-entry");
       playGeneratedSound("drop");
-      announce(`Attempt ${currentAttempt}: ${excuse}. The machine produced exactly one drop.`);
+      announce(`Deneme ${currentAttempt}: ${excuse}. Makine tam bir damla verdi.`);
     } else {
       addLogEntry(currentAttempt, excuse);
       playGeneratedSound("denied");
-      announce(`Attempt ${currentAttempt}: ${excuse}. No coffee was made.`);
+      announce(`Deneme ${currentAttempt}: ${excuse}. Kahve yapılmadı.`);
     }
   } catch (error) {
     if (error.name !== "AbortError") {
-      console.error("The machine found an unexpected excuse:", error);
-      elements.statusMessage.textContent = "Unexpected excuse detected";
-      announce("The brewing sequence stopped because of an unexpected error.");
+      console.error("Makine beklenmedik bir bahane buldu:", error);
+      elements.statusMessage.textContent = "Beklenmedik bahane algılandı";
+      announce("Demleme beklenmedik bir hata yüzünden durdu.");
     }
   } finally {
     if (activeController === controller) {
@@ -300,23 +300,23 @@ function resetMachine() {
 
   elements.machineWrap.classList.remove("is-brewing", "has-drop", "is-success");
   elements.progressScreen.classList.remove("is-working", "is-denied", "is-success");
-  elements.screenKicker.textContent = "READY / RELUCTANT";
-  elements.statusMessage.textContent = "Machine present. Work ethic missing.";
-  elements.machineMood.textContent = "Mood: unavailable";
+  elements.screenKicker.textContent = "HAZIR / İSTEKSİZ";
+  elements.statusMessage.textContent = "Makine mevcut. Çalışma ahlakı kayıp.";
+  elements.machineMood.textContent = "Ruh hali: ulaşılamıyor";
   elements.attemptLog.replaceChildren();
 
   const emptyItem = document.createElement("li");
   emptyItem.className = "empty-log";
   emptyItem.id = "emptyLog";
-  emptyItem.textContent = "No excuses filed yet.";
+  emptyItem.textContent = "Henüz bahane kaydedilmedi.";
   elements.attemptLog.append(emptyItem);
   elements.emptyLog = emptyItem;
 
-  setProgress(0, "Waiting to start");
+  setProgress(0, "Başlamayı bekliyor");
   updateAttemptDisplay();
   setBrewingUi(false);
   playGeneratedSound("reset");
-  announce("Coffee machine reset. Attempts are back to zero.");
+  announce("Kahve makinesi sıfırlandı. Denemeler sıfıra döndü.");
 }
 
 function toggleSound() {
@@ -331,11 +331,11 @@ function toggleSound() {
   elements.soundButton.setAttribute("aria-pressed", String(state.soundEnabled));
   elements.soundButton.setAttribute(
     "aria-label",
-    state.soundEnabled ? "Turn generated sounds off" : "Turn generated sounds on",
+    state.soundEnabled ? "Sesleri kapat" : "Sesleri aç",
   );
   elements.soundIcon.textContent = state.soundEnabled ? "♪" : "×";
-  elements.soundLabel.textContent = state.soundEnabled ? "Sound on" : "Sound off";
-  announce(`Generated sound ${state.soundEnabled ? "on" : "off"}.`);
+  elements.soundLabel.textContent = state.soundEnabled ? "Ses açık" : "Ses kapalı";
+  announce(`Ses ${state.soundEnabled ? "açıldı" : "kapandı"}.`);
 }
 
 elements.brewButton.addEventListener("click", () => {
@@ -345,4 +345,4 @@ elements.resetButton.addEventListener("click", resetMachine);
 elements.soundButton.addEventListener("click", toggleSound);
 
 updateAttemptDisplay();
-setProgress(0, "Waiting to start");
+setProgress(0, "Başlamayı bekliyor");

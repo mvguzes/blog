@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
 <head>
+	<meta charset="utf-8">
 	<title>Automatic Simulation - SANDBOX</title>
 	<link href="automatic.css" rel="stylesheet" type="text/css">
 	<link href="doubleslider.css" rel="stylesheet" type="text/css">
@@ -20,16 +21,16 @@
 				<div id="stats_text"></div>
 			</div>
 
-			i'll move if <span class="highlight">&lt;<span id="bias_text">33%</span></span> 
-			or <span class="highlight">&gt;<span id="nonconform_text">100%</span></span> of my neighbors are like me
+			komşularımın <span class="highlight">&lt;<span id="bias_text">%33</span></span> 
+			ya da <span class="highlight">&gt;<span id="nonconform_text">%100</span></span> kadarı bana benziyorsa taşınırım
 			<br>
 			<div id="slider"></div>
 			<br>
 
-			the triangle:square ratio is
+			üçgen:kare oranı
 			<span class="highlight"><span id="ratio_text_triangles">40</span>:<span id="ratio_text_squares">40</span></span>,
-			board is
-			<span class="highlight" id="empty_text">20% empty</span>
+			tahtanın
+			<span class="highlight" id="empty_text">%20'si boş</span>
 			<br>
 			<div id="slider2"></div>
 			<br>
@@ -66,8 +67,8 @@ var whatever = new DoubleSlider(document.getElementById("slider"),{
 		// Write stats
 		START_SIM = false;
 		window.writeStats();
-		bias_text.innerHTML = Math.round(window.BIAS*100)+"%";
-		nonconform_text.innerHTML = Math.round(window.NONCONFORM*100)+"%";
+		bias_text.innerHTML = "%"+Math.round(window.BIAS*100);
+		nonconform_text.innerHTML = "%"+Math.round(window.NONCONFORM*100);
 
 	}
 });
@@ -92,7 +93,7 @@ var whatever = new DoubleSlider(document.getElementById("slider2"),{
 		START_SIM = false;
 		document.getElementById("ratio_text_triangles").innerHTML = Math.round(window.RATIO_TRIANGLES*100);
 		document.getElementById("ratio_text_squares").innerHTML = Math.round(window.RATIO_SQUARES*100);
-		document.getElementById("empty_text").innerHTML = Math.round(window.EMPTINESS*100)+"% empty";
+		document.getElementById("empty_text").innerHTML = "%"+Math.round(window.EMPTINESS*100)+" boş";
 
 	},
 	onLetGo:function(){

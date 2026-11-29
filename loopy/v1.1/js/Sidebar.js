@@ -31,18 +31,18 @@ function Sidebar(loopy){
 		var page = new SidebarPage();
 		page.addComponent(new ComponentButton({
 			header: true,
-			label: "back to top",
+			label: "başa dön",
 			onclick: function(){
 				self.showPage("Edit");
 			}
 		}));
 		page.addComponent("label", new ComponentInput({
-			label: "<br><br>Name:"
+			label: "<br><br>Ad:"
 			//label: "Name:"
 		}));
 		page.addComponent("hue", new ComponentSlider({
 			bg: "color",
-			label: "Color:",
+			label: "Renk:",
 			options: [0,1,2,3,4,5],
 			oninput: function(value){
 				Node.defaultHue = value;
@@ -50,7 +50,7 @@ function Sidebar(loopy){
 		}));
 		page.addComponent("init", new ComponentSlider({
 			bg: "initial",
-			label: "Start Amount:",
+			label: "Başlangıç miktarı:",
 			options: [0, 0.16, 0.33, 0.50, 0.66, 0.83, 1],
 			//options: [0, 1/6, 2/6, 3/6, 4/6, 5/6, 1],
 			oninput: function(value){
@@ -70,7 +70,7 @@ function Sidebar(loopy){
 
 		};
 		page.addComponent(new ComponentButton({
-			label: "delete node",
+			label: "düğümü sil",
 			//label: "delete circle",
 			onclick: function(node){
 				node.kill();
@@ -85,14 +85,14 @@ function Sidebar(loopy){
 		var page = new SidebarPage();
 		page.addComponent(new ComponentButton({
 			header: true,
-			label: "back to top",
+			label: "başa dön",
 			onclick: function(){
 				self.showPage("Edit");
 			}
 		}));
 		page.addComponent("strength", new ComponentSlider({
 			bg: "strength",
-			label: "<br><br>Relationship:",
+			label: "<br><br>İlişki:",
 			//label: "Relationship:",
 			options: [1, -1],
 			oninput: function(value){
@@ -100,12 +100,12 @@ function Sidebar(loopy){
 			}
 		}));
 		page.addComponent(new ComponentHTML({
-			html: "(to make a stronger relationship, draw multiple arrows!)<br><br>"+
-			"(to make a delayed relationship, draw longer arrows)"
+			html: "(daha güçlü bir ilişki için birden fazla ok çiz!)<br><br>"+
+			"(gecikmeli bir ilişki için daha uzun oklar çiz)"
 		}));
 		page.addComponent(new ComponentButton({
 			//label: "delete edge",
-			label: "delete arrow",
+			label: "oku sil",
 			//label: "delete relationship",
 			onclick: function(edge){
 				edge.kill();
@@ -120,13 +120,13 @@ function Sidebar(loopy){
 		var page = new SidebarPage();
 		page.addComponent(new ComponentButton({
 			header: true,
-			label: "back to top",
+			label: "başa dön",
 			onclick: function(){
 				self.showPage("Edit");
 			}
 		}));
 		page.addComponent("text", new ComponentInput({
-			label: "<br><br>Label:",
+			label: "<br><br>Etiket:",
 			//label: "Label:",
 			textarea: true
 		}));
@@ -150,7 +150,7 @@ function Sidebar(loopy){
 
 		};
 		page.addComponent(new ComponentButton({
-			label: "delete label",
+			label: "etiketi sil",
 			onclick: function(label){
 				label.kill();
 				self.showPage("Edit");
@@ -165,26 +165,27 @@ function Sidebar(loopy){
 		page.addComponent(new ComponentHTML({
 			html: ""+
 			
-			"<b style='font-size:1.4em'>LOOPY</b> (v1.1)<br>a tool for thinking in systems<br><br>"+
+			"<b style='font-size:1.4em'>LOOPY</b> (v1.1)<br>sistemlerle düşünmek için bir araç<br><br>"+
 
-			"<span class='mini_button' onclick='publish(\"modal\",[\"examples\"])'>see examples</span> "+
-			"<span class='mini_button' onclick='publish(\"modal\",[\"howto\"])'>how to</span> "+
-			"<span class='mini_button' onclick='publish(\"modal\",[\"credits\"])'>credits</span><br><br>"+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"examples\"])'>örneklere bak</span> "+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"howto\"])'>nasıl kullanılır</span> "+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"credits\"])'>emeği geçenler</span><br><br>"+
 
 			"<hr/><br>"+
 
-			"<span class='mini_button' onclick='publish(\"modal\",[\"save_link\"])'>save as link</span> <br><br>"+
-			"<span class='mini_button' onclick='publish(\"export/file\")'>save as file</span> "+
-			"<span class='mini_button' onclick='publish(\"import/file\")'>load from file</span> <br><br>"+
-			"<span class='mini_button' onclick='publish(\"modal\",[\"embed\"])'>embed in your website</span> <br><br>"+
-			"<span class='mini_button' onclick='publish(\"modal\",[\"save_gif\"])'>make a GIF using LICEcap</span> <br><br>"+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"save_link\"])'>bağlantı olarak kaydet</span> <br><br>"+
+			"<span class='mini_button' onclick='publish(\"export/file\")'>dosya olarak kaydet</span> "+
+			"<span class='mini_button' onclick='publish(\"import/file\")'>dosyadan yükle</span> <br><br>"+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"embed\"])'>sitene yerleştir</span> <br><br>"+
+			"<span class='mini_button' onclick='publish(\"modal\",[\"save_gif\"])'>LICEcap ile GIF yap</span> <br><br>"+
 
 			"<hr/><br>"+
 				
-			"<a target='_blank' href='../'>LOOPY</a> is "+
-			"made by <a target='_blank' href='http://ncase.me'>nicky case</a> "+
-			"with your support <a target='_blank' href='https://www.patreon.com/ncase'>on patreon</a> &lt;3<br><br>"+
-			"<span style='font-size:0.85em'>P.S: go read <a target='_blank' href='https://www.amazon.com/Thinking-Systems-Donella-H-Meadows/dp/1603580557'>Thinking In Systems</a>, thx</span>"
+			"<a target='_blank' href='../'>LOOPY</a>'yi "+
+			"<a target='_blank' href='http://ncase.me'>nicky case</a> yaptı, "+
+			"<a target='_blank' href='https://www.patreon.com/ncase'>patreon'daki</a> desteğinizle &lt;3<br><br>"+
+			"<span style='font-size:0.85em'>Not: <a target='_blank' href='https://www.amazon.com/Thinking-Systems-Donella-H-Meadows/dp/1603580557'>Thinking In Systems</a> kitabını oku, sağ ol</span><br><br>"+
+			"<span style='font-size:0.85em'>Türkçe çeviri: Defter</span>"
 
 		}));
 		self.addPage("Edit", page);
